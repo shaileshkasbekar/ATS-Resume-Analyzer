@@ -291,3 +291,31 @@ def delete_saved_job(user_id, job_id):
     _, count = _execute("DELETE FROM saved_jobs WHERE job_id = %s AND user_id = %s", (job_id, user_id))
 
     return count > 0
+
+
+def resume_sources(user_id):
+    """
+    Saved resumes the user can pick in the newer modules: versions and recent job-match resumes.
+    """
+
+    versions = list_versions(user_id) if has_table("resume_versions") else []
+
+    return {"versions": versions, "analyses": list_jd_results(user_id, limit=10)}
+
+
+def resume_text_from_source(user_id, source):
+    """
+    source = "v:<version_id>" or "jd:<jd_result_id>". Owner-checked. Returns "" if not found.
+    """
+
+    source = source or ""
+
+    if source.startswith("v:") and source[2:].isdigit():
+        version = get_version(user_id, int(source[2:]))
+        return (version or {}).get("resume_text") or ""
+
+    if source.startswith("jd:") and source[3:].isdigit():
+        row = get_jd_result(user_id, int(source[3:]))
+        return resume_text_for(row) if row else ""
+
+    return ""

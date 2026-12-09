@@ -27,7 +27,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from agents import guard, llm, memory
-from agents.specialists import NEEDS_MATCH, ORDER, SPECIALISTS, fallback_plan
+from agents.specialists import ALL_ORDER, NEEDS_MATCH, ORDER, SPECIALISTS, fallback_plan
 from agents.tools import AgentContext
 from agents.tracking import Tracker
 from resume_parser.ai_client import as_untrusted
@@ -55,6 +55,9 @@ KEYWORDS = {
     "resume_improvement": ["improve", "rewrite", "better", "keyword", "ats", "bullet", "description", "fix"],
     "career_roadmap": ["roadmap", "plan", "career", "project idea", "projects to build", "build a project",
                        "next step", "prepare", "path", "become"],
+    "job_market": ["find job", "find me job", "job opening", "openings", "vacanc", "hiring", "postings",
+                   "in demand", "demand", "market", "trending"],
+    "career_mentor": ["mentor", "progress", "interview result", "how am i doing", "github", "what next", "overall"],
 }
 
 
@@ -65,7 +68,7 @@ def keyword_plan(goal):
 
     text = goal.lower()
 
-    chosen = [agent for agent in ORDER if any(word in text for word in KEYWORDS[agent])]
+    chosen = [agent for agent in ALL_ORDER if any(word in text for word in KEYWORDS[agent])]
 
     return chosen or list(ORDER)
 
@@ -76,12 +79,12 @@ def complete_plan(agents):
     order and adds job_matching when an agent needs a match.
     """
 
-    chosen = [a for a in ORDER if a in set(agents or [])]
+    chosen = [a for a in ALL_ORDER if a in set(agents or [])]
 
     if any(a in NEEDS_MATCH for a in chosen) and "job_matching" not in chosen:
         chosen.append("job_matching")
 
-    return [a for a in ORDER if a in chosen]
+    return [a for a in ALL_ORDER if a in chosen]
 
 
 PLANNER_SYSTEM = """You are the planner of a career assistant made of specialist agents.

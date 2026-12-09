@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Interview{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">{{ kinds[row.kind] }} interview</span>
+        <h1>{{ row.role or "Practice interview" }}{% if row.company %} · {{ row.company }}{% endif %}</h1>
+        <p>{{ turns|selectattr("answer")|list|length }} of {{ per_session }} questions answered.</p>
+    </div>
+    <div class="actions">
+        <a href="/interview-sim" class="btn btn-ghost">All interviews</a>
+        <form method="POST" action="/interview-sim/{{ row.session_id }}/delete">
+            {{ csrf_field() }}
+            <button type="submit" class="btn btn-danger" data-confirm="Delete this interview?"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+        </form>
+    </div>
+</div>
+
+<div class="stack">
+
+{% if report %}
+<section class="card" aria-labelledby="report-title">
+    <div class="card-head"><h2 id="report-title"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Your interview report</h2>
+        {% if report.overall is not none %}<span class="badge tint-{{ 'good' if report.overall >= 70 else ('ok' if report.overall >= 50 else 'low') }}">{{ report.overall }}/100</span>{% endif %}</div>
+    {% if report.answered %}
+    <div class="grid grid-2">
+        <ul class="list">
+            {% for c, v in report.criteria.items() %}
+            <li style="flex-direction: column; align-items: stretch; gap: 6px;">
+                <div style="display: flex; justify-content: space-between;"><span>{{ c|capitalize }}</span><strong>{{ v }}</strong></div>
+                <div class="meter-track" role="img" aria-label="{{ c }} {{ v }} of 100"><div class="meter-fill {{ 'good' if v >= 70 else '' }}" style="width: {{ v }}%"></div></div>
+            </li>
+            {% endfor %}
+        </ul>
+        <div>
+            <h3>What to practise</h3>
+            <ul class="list" style="margin-top: 6px;">{% for p in report.practice %}<li><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span>{{ p }}</span></li>{% endfor %}</ul>
+            {% if report.weak_topics %}
+            <h3 style="margin-top: 14px;">Questions to review</h3>
+            <ul class="list" style="margin-top: 6px;">{% for w in report.weak_topics %}<li><span>{{ w.question }} <span class="muted small">({{ w.score }}/100)</span></span></li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+    </div>
+    <p class="muted small" style="margin-top: 10px;">Scores rate the content of your written answers. They do not measure confidence or personality.</p>
+    {% else %}<p class="muted">No answers were given.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if current %}
+<form method="POST" action="/interview-sim/{{ row.session_id }}/answer" class="card" data-loading="interview">
+    {{ csrf_field() }}
+    <p class="section-label">Question {{ current.turn_no }} of {{ per_session }}{% if current.is_follow_up %} · follow-up{% endif %}</p>
+    <h2 style="margin: 6px 0 12px;">{{ current.question }}</h2>
+    <div class="field">
+        <label for="answer">Your answer</label>
+        <textarea class="input" id="answer" name="answer" rows="6" minlength="10" maxlength="4000" required placeholder="Type your answer, or use the microphone…"></textarea>
+        <span class="field-hint" data-dictate-status="answer"></span>
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Submit answer</button>
+        <button type="button" class="btn btn-ghost" data-dictate="answer" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i> Speak</button>
+    </div>
+</form>
+<form method="POST" action="/interview-sim/{{ row.session_id }}/finish">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-ghost btn-sm">End now and see the report</button>
+</form>
+{% endif %}
+
+{% for t in turns if t.answer %}
+<details class="card expand" {% if loop.last and not report %}open{% endif %}>
+    <summary style="padding: 18px 22px;"><strong>Q{{ t.turn_no }}.</strong> {{ t.question }}
+        {% if t.score is not none %}<span class="muted small">· {{ t.score }}/100</span>{% endif %}</summary>
+    <div class="expand-body">
+        <p class="small"><strong>Your answer:</strong> {{ t.answer }}</p>
+        {% if t.feedback %}
+        <p class="small" style="margin-top: 8px;"><strong>Feedback:</strong> {{ t.feedback.feedback }}</p>
+        {% if t.feedback.improved_answer %}<p class="small muted" style="margin-top: 6px;"><strong>A stronger answer:</strong> {{ t.feedback.improved_answer }}</p>{% endif %}
+        <div class="chips" style="margin-top: 8px;">{% for c, v in t.feedback.scores.items() %}<span class="chip">{{ c }} {{ v if v is not none else "not judged" }}</span>{% endfor %}</div>
+        {% endif %}
+    </div>
+</details>
+{% endfor %}
+
+</div>
+
+{% endblock %}

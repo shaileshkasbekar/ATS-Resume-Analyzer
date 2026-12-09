@@ -55,4 +55,8 @@ take much longer, because many large sites compete for them.
   `python -m tools.reminders` weekly as a Railway cron job.
 - **Admin page:** optional, set `ADMIN_EMAILS` to your login email.
 - **Rate limits** are kept in memory per worker (2 workers).
+- **Career platform modules (optional variables):** `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` add Adzuna
+  (India) jobs to Job Discovery; without them only Remotive is used. `GITHUB_TOKEN` (a token with no
+  scopes) raises the GitHub limit from 60 to 5000 requests per hour. `LOG_LEVEL` sets log detail.
+  The new tables (`database/upgrade_v8.sql`) are created automatically at start, like the others.
 - **OCR** for scanned PDFs needs Tesseract on the server; without it the app asks for a text-based file.

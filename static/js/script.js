@@ -818,3 +818,38 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
+
+
+// -----------------------------------------
+// Voice input for any textarea: <button data-dictate="textarea-id">
+// Uses the browser's speech recognition; hidden where it is not supported.
+// -----------------------------------------
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    document.querySelectorAll("[data-dictate]").forEach(function (button) {
+
+        var target = document.getElementById(button.getAttribute("data-dictate"));
+        var status = document.querySelector("[data-dictate-status='" + button.getAttribute("data-dictate") + "']");
+
+        if (!Recognition || !target) { return; }
+
+        button.hidden = false;
+
+        button.addEventListener("click", function () {
+            var recognition = new Recognition();
+            recognition.lang = "en-IN";
+            recognition.interimResults = false;
+            if (status) { status.textContent = "Listening…"; }
+            recognition.onresult = function (event) {
+                var spoken = Array.prototype.map.call(event.results, function (r) { return r[0].transcript; }).join(" ");
+                target.value = (target.value ? target.value + " " : "") + spoken;
+            };
+            recognition.onend = function () { if (status) { status.textContent = ""; } };
+            recognition.onerror = function () { if (status) { status.textContent = "Microphone not available. Please type your answer."; } };
+            recognition.start();
+        });
+    });
+});

@@ -8,6 +8,7 @@ from datetime import date, datetime
 from flask import Blueprint, flash, redirect, render_template, request, session
 
 from models import repository
+from resume_parser.application_analytics import compute as compute_analytics
 from models.repository import _execute, _query
 from security import login_required
 
@@ -106,14 +107,12 @@ def _choices():
     }
 
 
-@applications.route("/applications")
-@login_required
-def board():
+def _rows():
+    """
+    The user's applications with the resume version label (owner-checked).
+    """
 
-    if not _ready():
-        return redirect("/dashboard")
-
-    rows = _query(
+    return _query(
         """
         SELECT a.*, rv.label AS version_label
         FROM applications a
@@ -126,6 +125,16 @@ def board():
         "SELECT *, NULL AS version_label FROM applications WHERE user_id = %s ORDER BY updated_at DESC",
         (session["user_id"],)
     )
+
+
+@applications.route("/applications")
+@login_required
+def board():
+
+    if not _ready():
+        return redirect("/dashboard")
+
+    rows = _rows()
 
     columns = [
         {"key": key, "label": label, "items": [r for r in rows if r["status"] == key]}
@@ -247,3 +256,13 @@ def delete(application_id):
         flash("Application deleted.", "success")
 
     return redirect("/applications")
+
+
+@applications.route("/applications/analytics")
+@login_required
+def analytics():
+
+    if not _ready():
+        return redirect("/dashboard")
+
+    return render_template("application_analytics.html", a=compute_analytics(_rows()))

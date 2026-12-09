@@ -21,7 +21,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 
 from agents import memory
 from agents.graph import run_career_agent
-from agents.specialists import ORDER, SPECIALISTS
+from agents.specialists import ALL_ORDER, SPECIALISTS
 from agents.tracking import Tracker
 from models import repository
 from models.repository import _execute, _query
@@ -199,7 +199,7 @@ def agent_home():
         runs=runs,
         remembered=remembered,
         memory_labels=memory.ALLOWED_KEYS,
-        specialists=[(name, SPECIALISTS[name]) for name in ORDER],
+        specialists=[(name, SPECIALISTS[name]) for name in ALL_ORDER],
     )
 
 

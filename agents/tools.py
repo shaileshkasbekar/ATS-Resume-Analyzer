@@ -19,6 +19,7 @@ as arguments. They live in the AgentContext, which every tool receives.
 """
 
 import json
+import logging
 
 from models.database import get_db_connection
 from models import repository
@@ -37,6 +38,8 @@ from agents import memory
 
 
 MAX_RESULT_CHARS = 3500
+
+log = logging.getLogger("agents.tools")
 
 
 class ToolError(Exception):
@@ -511,6 +514,94 @@ def save_user_memory(ctx, key, value):
     return {"saved": True, "message": message}
 
 
+
+# =========================================================
+# Career platform tools (job market, interviews, GitHub, roadmap)
+# =========================================================
+
+def discover_jobs(ctx, query):
+    """Real postings from the job APIs, ranked by match with this resume (rules, no AI)."""
+
+    from resume_parser import job_sources
+    from resume_parser.job_discovery import recommend
+
+    if not repository.has_table("job_postings"):
+        raise ToolError("Job discovery is not set up (database upgrade v8 missing).")
+
+    found = job_sources.search(query)
+    if not found["jobs"]:
+        return {"query": found["query"], "postings": [], "errors": found["errors"],
+                "note": "No postings found; do not invent any."}
+
+    ranked = recommend(ctx.resume_text, found["jobs"], limit=5)
+
+    return {"query": found["query"], "postings_found": len(found["jobs"]), "errors": found["errors"],
+            "top_matches": [{"title": r["posting"]["title"], "company": r["posting"]["company"] or "not provided",
+                             "source": r["posting"]["source"], "url": r["posting"]["url"], "match": round(r["score"]),
+                             "missing": r["missing"][:5]} for r in ranked["results"]]}
+
+
+def skill_demand_tool(ctx, query):
+    """How many fetched postings mention each skill, and whether the resume shows it."""
+
+    from resume_parser import job_sources
+    from resume_parser.job_discovery import skill_demand
+
+    if not repository.has_table("job_postings"):
+        raise ToolError("Skill demand is not set up (database upgrade v8 missing).")
+
+    found = job_sources.search(query)
+    result = skill_demand(found["jobs"], ctx.resume_text, top=12)
+
+    return {"query": found["query"], "postings_counted": result["total"], "small_sample": result["small_sample"],
+            "note": "Counts over this sample of postings only, not the whole market.",
+            "skills": [{k: s[k] for k in ("skill", "count", "share", "level", "evidence", "priority")} for s in result["skills"]]}
+
+
+def get_interview_history(ctx):
+
+    if not ctx.user_id or not repository.has_table("interview_sessions"):
+        return {"interviews": []}
+
+    rows = repository._query("SELECT kind, role, company, report, finished_at FROM interview_sessions "
+                             "WHERE user_id = %s AND status = 'done' ORDER BY session_id DESC LIMIT 5", (ctx.user_id,))
+    out = []
+    for r in rows:
+        report = repository.loads(r.get("report"), {}) or {}
+        out.append({"type": r["kind"], "role": r.get("role") or "", "overall": report.get("overall"),
+                    "criteria": report.get("criteria", {}), "date": str(r.get("finished_at"))[:10]})
+
+    return {"interviews": out}
+
+
+def get_github_summary(ctx):
+
+    if not ctx.user_id or not repository.has_table("github_profiles"):
+        return {"github": None}
+
+    row = repository._query("SELECT analysis, fetched_at FROM github_profiles WHERE user_id = %s", (ctx.user_id,), one=True)
+    a = repository.loads((row or {}).get("analysis"), None)
+    if not a:
+        return {"github": None, "note": "The user has not analysed a GitHub profile yet (page /github)."}
+
+    return {"github": {"username": a["username"], "repos_analysed": a["analysed"], "skills_seen": a["skills_seen"][:15],
+                       "repos_to_improve": [{"name": r["name"], "problems": r["problems"][:2]} for r in a["repos"] if r["problems"]][:5],
+                       "showcase": a["showcase"], "checked": str(row["fetched_at"])[:10],
+                       "note": a["disclaimer"]}}
+
+
+def get_roadmap_progress(ctx):
+
+    if not ctx.user_id or not repository.has_table("roadmap_items"):
+        return {"roadmap": []}
+
+    rows = repository._query("SELECT skill, status FROM roadmap_items WHERE user_id = %s ORDER BY item_id DESC LIMIT 30",
+                             (ctx.user_id,))
+    done = [r["skill"] for r in rows if r["status"] == "done"]
+
+    return {"roadmap_items": len(rows), "completed": done, "open": [r["skill"] for r in rows if r["status"] != "done"][:10]}
+
+
 # =========================================================
 # Registry
 # =========================================================
@@ -596,6 +687,31 @@ TOOLS = {
         "description": "Career facts remembered from the user's earlier sessions (target role, goals, skills, gaps).",
         "parameters": _schema(),
     },
+    "discover_jobs": {
+        "run": discover_jobs,
+        "description": "Search real job postings (Remotive, Adzuna) for a job title and rank them by match with this resume. Returns only fetched postings.",
+        "parameters": _schema({"query": {"type": "string", "description": "Job title to search, e.g. 'python developer'"}}, ["query"]),
+    },
+    "skill_demand": {
+        "run": skill_demand_tool,
+        "description": "Count which skills appear in real job postings for a role, with demand level and whether the resume shows each skill.",
+        "parameters": _schema({"query": {"type": "string", "description": "Job role, e.g. 'data analyst'"}}, ["query"]),
+    },
+    "get_interview_history": {
+        "run": get_interview_history,
+        "description": "The user's finished mock interviews from the Interview Simulator with scores per criterion.",
+        "parameters": _schema(),
+    },
+    "get_github_summary": {
+        "run": get_github_summary,
+        "description": "The user's saved public GitHub analysis: technologies seen, repositories to improve or pin.",
+        "parameters": _schema(),
+    },
+    "get_roadmap_progress": {
+        "run": get_roadmap_progress,
+        "description": "Which learning roadmap skills the user has completed and which are still open.",
+        "parameters": _schema(),
+    },
     "save_user_memory": {
         "run": save_user_memory,
         "description": "Remember one career fact for future sessions. Allowed keys: " + ", ".join(memory.ALLOWED_KEYS),
@@ -651,7 +767,7 @@ def execute(ctx, name, arguments):
     except ToolError as e:
         return False, json.dumps({"error": str(e)}), None
     except Exception as e:
-        print(f"Tool {name} failed:", repr(e))
+        log.exception("Tool %s failed", name)
         return False, json.dumps({"error": f"The tool failed: {type(e).__name__}. Try another approach."}), None
 
     text = json.dumps(result, ensure_ascii=False, default=str)

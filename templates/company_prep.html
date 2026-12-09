@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Company Interview Preparation{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Company preparation</span>
+        <h1>Prepare for a company and role</h1>
+        <p>Paste the real job description to get verified requirements. Everything else is AI-generated practice and is clearly marked.</p>
+    </div>
+    <a href="/interview-sim" class="btn btn-ghost"><i class="fa-solid fa-comments" aria-hidden="true"></i> Interview Simulator</a>
+</div>
+
+<div class="stack">
+
+<form method="POST" class="card" data-loading="interview">
+    {{ csrf_field() }}
+    <div class="grid grid-2">
+        <div class="field"><label for="company">Company</label><input class="input" id="company" name="company" maxlength="200" required placeholder="e.g. Infosys"></div>
+        <div class="field"><label for="role">Position</label><input class="input" id="role" name="role" maxlength="200" required placeholder="e.g. Systems Engineer"></div>
+    </div>
+    <div class="field">
+        <label for="job_description">Job description (recommended)</label>
+        <textarea class="input" id="job_description" name="job_description" rows="5" maxlength="20000" placeholder="Paste the official job posting to get verified requirements."></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Prepare</button>
+</form>
+
+{% if result %}
+
+<section class="card" aria-labelledby="ver-title">
+    <div class="card-head"><h2 id="ver-title"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> From the job description you pasted</h2><span class="badge tint-good">Verified</span></div>
+    {% if result.verified %}
+    <p class="small"><strong>Required skills:</strong> {{ result.verified.required_skills|join(", ") or "none found" }}</p>
+    <p class="small" style="margin-top: 6px;"><strong>Preferred skills:</strong> {{ result.verified.preferred_skills|join(", ") or "none found" }}</p>
+    {% if result.verified.experience %}<p class="small" style="margin-top: 6px;"><strong>Experience:</strong> {{ result.verified.experience }}</p>{% endif %}
+    {% else %}
+    <p class="muted small">No job description given, so there is no verified information. Paste the official posting for the real requirements.</p>
+    {% endif %}
+</section>
+
+<section class="card" aria-labelledby="prac-title">
+    <div class="card-head"><h2 id="prac-title"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Practice material for {{ result.role }} at {{ result.company }}</h2>
+        <span class="badge tint-ok">{{ "AI-generated, not verified" if result.practice.ai else "Standard practice set" }}</span></div>
+    <div class="grid grid-2">
+        {% for key, title in [("topics", "Topics to revise"), ("technical", "Technical practice questions"), ("hr", "HR questions"), ("project", "Project questions")] %}
+        <div>
+            <h3>{{ title }}</h3>
+            <ul class="list" style="margin-top: 6px;">{% for q in result.practice[key] %}<li><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ q }}</span></li>{% else %}<li class="muted small">—</li>{% endfor %}</ul>
+        </div>
+        {% endfor %}
+    </div>
+    <h3 style="margin-top: 14px;">Preparation plan</h3>
+    <ol style="margin: 6px 0 0 20px;">{% for step in result.practice.plan %}<li style="margin-bottom: 4px;">{{ step }}</li>{% endfor %}</ol>
+    <p class="muted small" style="margin-top: 10px;">Practice questions are not a prediction of what {{ result.company }} will ask. Check the company’s official careers page for its process.</p>
+</section>
+
+<a href="/interview-sim" class="btn btn-primary" style="align-self: flex-start;"><i class="fa-solid fa-play" aria-hidden="true"></i> Practise now in the simulator</a>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

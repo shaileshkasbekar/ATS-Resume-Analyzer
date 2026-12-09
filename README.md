@@ -16,14 +16,37 @@ It combines a **rule-based scoring engine** (skill matching, weights, technology
 ### 🤖 Career Agent (Agentic AI)
 - Type a goal ("How well do I match this job and what should I learn first?") and a **LangGraph** workflow takes over:
   load memory → **planner** decides which agents are needed → agents run → final answer → save memory
-- Five specialist agents: **Resume Analysis, Job Matching, Skill Gap Analysis, Resume Improvement, Career Roadmap**
+- Seven specialist agents: **Resume Analysis, Job Matching, Skill Gap Analysis, Resume Improvement, Career Roadmap**,
+  plus **Job Market** (real postings and skill demand) and **Career Mentor** (progress across interviews, GitHub, roadmap), which run only when the goal asks for them
 - Each agent is a **Groq function-calling loop**: the LLM chooses tools, reads the results, fixes its own mistakes
   (e.g. runs a job match when a tool says one is needed) and decides when it is done (max 6 steps)
-- 16 tools wrap the existing tested engines, so scores still come from the rule engine, never from the LLM
+- 21 tools wrap the existing tested engines, so scores still come from the rule engine, never from the LLM
 - **Long-term memory** per user (target role, skills, gaps, goal) is recalled in the next run
 - **Execution trace**: every planner decision, LLM decision and tool call (input, output, time, errors) is saved and shown
 - Works without AI too: the same tools run in a fixed order, so the user still gets results
 - Code: `agents/` (tools, llm loop, specialists, graph, memory, tracking), page: `/agent`, tables: `database/upgrade_v7.sql`
+
+### 🚀 Career intelligence modules
+- **Job Discovery** (`/discover`): real postings from Remotive (and Adzuna India when keys are set), ranked by
+  match % with your resume using the Job Match rules; matched and missing skills, a short explanation, and
+  "Save job" / "Save and track" into Saved Jobs and the Applications tracker. Results are cached for 6 hours.
+  Missing fields are shown as "not provided"; nothing is invented if a source is down.
+- **Skill Demand** (`/skill-demand`): share of the fetched postings that mention each skill (with the sample
+  size), whether your resume shows it, a learning priority, and a trend once the same role was checked on an
+  earlier day. It describes the fetched sample, not the whole market.
+- **AI Interview Simulator** (`/interview-sim`): technical, HR, DSA, project, behavioural or company interviews;
+  one question at a time with follow-ups, optional voice answers (browser speech recognition), per-answer
+  feedback and a final report (averages and weak questions computed in code), saved in history.
+- **Company Prep** (`/company-prep`): requirements verified from the job description you paste, kept separate
+  from AI-generated practice questions, which are labelled as not verified.
+- **GitHub Portfolio** (`/github`): public repositories via the official GitHub API: technologies seen,
+  README / description / topic problems, relevance to a saved job, resume skills seen or not seen on GitHub,
+  repositories to pin. Owning a repository is not treated as proof of skill.
+- **ATS Compatibility Lab** (`/ats-lab`): inspects the file itself (columns, tables, text boxes, images, header
+  contact details, icon fonts, reading order, date formats); confirmed issues are kept apart from potential ones.
+  The file is analysed in memory and not stored.
+- **Application Analytics** (`/applications/analytics`): status counts, interview and offer rates, waiting
+  applications, monthly trend and results per resume version, with notes that counts show correlation only.
 
 ### 🎯 ATS analysis for a job role
 - 11 job roles (Backend, Frontend, Full Stack, Java, Python, Data Analyst, Data Scientist, ML Engineer, DevOps, Android, Software Tester)
@@ -133,7 +156,7 @@ ATS_Resume_Analyzer/
 ├── pdf_export.py             # HTML -> PDF (PyMuPDF) for reports and resumes
 ├── database/
 │   ├── schema.sql            # Tables + default roles and skills
-│   ├── upgrade_v3.sql … v5   # Non-destructive upgrades (only add tables/columns)
+│   ├── upgrade_v3.sql … v8   # Non-destructive upgrades (only add tables/columns)
 │   └── run_sql.py            # Runs a .sql file using the .env settings
 ├── models/
 │   ├── database.py           # MySQL connection
@@ -154,7 +177,13 @@ ATS_Resume_Analyzer/
 │   ├── career.py             # Roadmap, project ideas, mock interview
 │   ├── ats_score.py          # Rule-based ATS engine for predefined roles
 │   ├── general_analyzer.py   # Quality checks, experience level, issues
-│   └── recommendation.py     # Learning resources per skill
+│   ├── recommendation.py     # Learning resources per skill
+│   ├── job_sources.py        # Remotive / Adzuna clients + job_postings cache
+│   ├── job_discovery.py      # Posting match ranking + skill demand
+│   ├── interview_sim.py      # Interview simulator questions, report, company prep
+│   ├── github_portfolio.py   # GitHub REST API client + portfolio analysis
+│   ├── ats_lab.py            # File-level ATS compatibility checks
+│   └── application_analytics.py  # Tracker statistics
 ├── routes/                   # one blueprint per feature
 ├── templates/                # Jinja2 pages, reports/ for PDF layouts
 ├── tests/                    # pytest suite (fake AI + temporary database)

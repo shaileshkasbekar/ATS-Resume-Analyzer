@@ -30,6 +30,9 @@ ALLOWED_KEYS = {
     "last_score": "The latest job match score and job",
     "learning_focus": "What the user decided to learn next",
     "preferences": "Preferences such as location, company type or remote work",
+    "interview_performance": "Latest mock interview result and weak areas",
+    "learning_progress": "Roadmap progress and in-demand skills still to learn",
+    "github_username": "Public GitHub username the user analysed",
 }
 
 MAX_VALUE_CHARS = 400

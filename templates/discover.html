@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resume_select %}
+
+{% block title %}Job Discovery{% endblock %}
+
+{% block content %}
+
+{% macro posting_card(p, match=None) %}
+<li style="flex-direction: column; align-items: stretch; gap: 6px;">
+    <div style="display: flex; justify-content: space-between; gap: 10px; align-items: start;">
+        <div>
+            <a href="{{ p.url }}" target="_blank" rel="noopener nofollow"><strong>{{ p.title }}</strong></a>
+            <div class="muted small">{{ p.company or "Company not provided" }} · {{ p.location or "Location not provided" }}{% if p.employment_type %} · {{ p.employment_type }}{% endif %}{% if p.published_at %} · posted {{ p.published_at }}{% endif %} · via {{ p.source|capitalize }}</div>
+        </div>
+        {% if match %}<span class="badge tint-{{ 'good' if match.score >= 70 else ('ok' if match.score >= 45 else 'low') }}">{{ match.score|round|int }}% match</span>{% endif %}
+    </div>
+    {% if match %}
+    <span class="small">{{ match.explanation }}{% if match.approximate %} <span class="muted">(Adzuna shows a shortened description, so this is approximate.)</span>{% endif %}</span>
+    {% if match.matched %}<div class="chips">{% for s in match.matched[:8] %}<span class="chip chip-good">{{ s }}</span>{% endfor %}</div>{% endif %}
+    {% if match.missing %}<div class="chips">{% for s in match.missing[:8] %}<span class="chip chip-low">{{ s }}</span>{% endfor %}</div>{% endif %}
+    {% endif %}
+    <div class="actions">
+        <form method="POST" action="/discover/{{ p.posting_id }}/save">{{ csrf_field() }}<button type="submit" class="btn btn-ghost btn-sm"><i class="fa-regular fa-bookmark" aria-hidden="true"></i> Save job</button></form>
+        <form method="POST" action="/discover/{{ p.posting_id }}/save">{{ csrf_field() }}<input type="hidden" name="track" value="1"><button type="submit" class="btn btn-ghost btn-sm"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Save and track</button></form>
+        <a href="{{ p.url }}" target="_blank" rel="noopener nofollow" class="btn btn-ghost btn-sm">View original posting</a>
+    </div>
+</li>
+{% endmacro %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Job discovery</span>
+        <h1>Find real jobs that fit your resume</h1>
+        <p>Live postings from {{ "Remotive (remote jobs) and Adzuna (India)" if adzuna else "Remotive (remote jobs)" }}, ranked by how well your resume matches each one.</p>
+    </div>
+    <a href="/skill-demand" class="btn btn-ghost"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Skill demand</a>
+</div>
+
+<div class="stack">
+
+<form method="POST" class="card" data-loading="analysis">
+    {{ csrf_field() }}
+    <div class="grid grid-2">
+        <div class="field">
+            <label for="query">Job title or skill</label>
+            <input class="input" id="query" name="query" maxlength="100" required value="{{ query }}" placeholder="python developer">
+        </div>
+        {{ resume_select(sources, source) }}
+    </div>
+    <label class="small" style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px;">
+        <input type="checkbox" name="refresh" value="1"> Fetch fresh results (otherwise results up to 6 hours old are reused)
+    </label>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search jobs</button>
+</form>
+
+{% if found %}
+
+{% for e in found.errors %}<p class="small"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ e }}</p>{% endfor %}
+
+{% if not found.jobs %}
+<section class="card"><p class="muted">No postings found for “{{ found.query }}”. Try a broader title, for example “backend developer”.</p></section>
+{% else %}
+
+
+<section class="card" aria-labelledby="res-title">
+    <div class="card-head">
+        <h2 id="res-title">{{ found.jobs|length }} postings for “{{ found.query }}”</h2>
+        <span class="muted small">{{ "cached" if found.from_cache else "just fetched" }}</span>
+    </div>
+    {% if ranked %}
+    <p class="muted small">Ranked by match with your resume ({{ ranked.judged }} judged{% if ranked.skipped %}, {{ ranked.skipped }} without enough skills in the text to judge{% endif %}). Match uses the same rules as Job Match, without AI.</p>
+    <ul class="list">{% for r in ranked.results %}{{ posting_card(r.posting, r) }}{% else %}<li class="muted small">None of the postings list enough skills to compare.</li>{% endfor %}</ul>
+    {% else %}
+    <p class="muted small">Choose a saved resume above to see your match % for each posting.</p>
+    <ul class="list">{% for p in found.jobs[:30] %}{{ posting_card(p) }}{% endfor %}</ul>
+    {% endif %}
+</section>
+
+{% endif %}
+<p class="muted small">Postings come from the job sites named above and are shown as published. Always check the original posting before applying. Jobs from Remotive are listed with a link back to Remotive as its API terms ask.</p>
+{% endif %}
+
+</div>
+
+{% endblock %}

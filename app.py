@@ -1,3 +1,4 @@
+import logging
 import os
 
 from flask import Flask, redirect, flash, request, render_template, session, g
@@ -21,7 +22,18 @@ from routes.applications import applications
 from routes.writer import writer
 from routes.admin import admin, is_admin, load_registered_skills
 from routes.agent import agent
+from routes.ats_lab import ats_lab
+from routes.interview_sim import interview_sim
+from routes.github import github
+from routes.discover import discover
 
+
+# One log format for the whole app (shown in the hosting logs)
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 app = Flask(__name__)
 
@@ -36,7 +48,7 @@ init_security(app)
 
 for blueprint in (auth, upload, dashboard, history, general_analyzer, job_match,
                   assistant, reports, versions, jobs, career, workspace,
-                  applications, writer, admin, agent):
+                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover):
     app.register_blueprint(blueprint)
 
 

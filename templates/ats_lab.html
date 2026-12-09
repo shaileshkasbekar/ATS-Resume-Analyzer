@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}ATS Compatibility Lab{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">ATS compatibility lab</span>
+        <h1>Can an ATS read your file?</h1>
+        <p>Checks the file itself: layout, tables, graphics, headers, fonts, reading order, headings, contact details and dates.</p>
+    </div>
+</div>
+
+<div class="stack">
+
+<form method="POST" enctype="multipart/form-data" class="card" data-loading="analysis">
+    {{ csrf_field() }}
+    <div class="field">
+        <label for="lab-file">Resume file</label>
+        <input type="file" id="lab-file" name="resume" accept=".pdf,.docx" required aria-describedby="lab-help">
+        <span class="field-hint" id="lab-help">PDF or Word (.docx), up to 5 MB. The file is checked in memory and not saved.</span>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-flask" aria-hidden="true"></i> Run the checks</button>
+</form>
+
+{% if report %}
+
+{% macro findings(items, icon, color, empty) %}
+<ul class="list">
+    {% for f in items %}
+    <li><i class="fa-solid {{ icon }}" style="color: var(--{{ color }});" aria-hidden="true"></i>
+        <span><strong>{{ f.area }}:</strong> {{ f.text }}</span></li>
+    {% else %}<li class="muted small">{{ empty }}</li>{% endfor %}
+</ul>
+{% endmacro %}
+
+<div class="grid grid-4">
+    <div class="card stat"><div class="stat-top">File</div><div class="stat-value" style="font-size: 26px;">{{ report.file_type }}</div><span class="muted small">{{ filename }}</span></div>
+    <div class="card stat"><div class="stat-top">Confirmed issues</div><div class="stat-value">{{ report.confirmed|length }}</div><span class="muted small">measured in this file</span></div>
+    <div class="card stat"><div class="stat-top">Potential issues</div><div class="stat-value">{{ report.potential|length }}</div><span class="muted small">some ATS read these badly</span></div>
+    <div class="card stat"><div class="stat-top">Checks passed</div><div class="stat-value">{{ report.passed|length }}</div><span class="muted small">{% if report.stats.words %}{{ report.stats.words }} words read{% endif %}</span></div>
+</div>
+
+<section class="card" aria-labelledby="c-title">
+    <div class="card-head"><h2 id="c-title"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Confirmed issues</h2></div>
+    {{ findings(report.confirmed, "fa-circle-xmark", "low", "None found.") }}
+</section>
+
+<section class="card" aria-labelledby="p-title">
+    <div class="card-head"><h2 id="p-title"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Potential parsing issues</h2></div>
+    {{ findings(report.potential, "fa-triangle-exclamation", "ok", "None found.") }}
+</section>
+
+<section class="card" aria-labelledby="ok-title">
+    <div class="card-head"><h2 id="ok-title"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Looks fine</h2></div>
+    {{ findings(report.passed, "fa-circle-check", "good", "—") }}
+</section>
+
+<p class="muted small">{{ report.disclaimer }}</p>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

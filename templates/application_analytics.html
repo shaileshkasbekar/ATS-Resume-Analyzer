@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Application Analytics{% endblock %}
+
+{% block content %}
+
+{% set labels = {"saved": "To apply", "applied": "Applied", "interview": "Interview", "offer": "Offer", "rejected": "Rejected"} %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Application tracker</span>
+        <h1>Application analytics</h1>
+        <p>Counted only from the applications you added. Numbers describe what happened; they don’t prove why.</p>
+    </div>
+    <a href="/applications" class="btn btn-ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to tracker</a>
+</div>
+
+{% if not a.total %}
+<div class="card empty-state">
+    <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+    <h3>No applications yet</h3>
+    <p class="muted">Add applications in the tracker to see your analytics here.</p>
+    <a href="/applications/new" class="btn btn-primary" style="margin-top: 12px;">Add application</a>
+</div>
+{% else %}
+
+<div class="stack">
+
+<div class="grid grid-4">
+    <div class="card stat"><div class="stat-top">Total applications</div><div class="stat-value">{{ a.total }}</div><span class="muted small">{{ a.submitted }} submitted</span></div>
+    <div class="card stat"><div class="stat-top">Awaiting response</div><div class="stat-value">{{ a.awaiting_response }}</div><span class="muted small">status “Applied”</span></div>
+    <div class="card stat"><div class="stat-top">Reached interview</div><div class="stat-value">{{ a.counts.interview + a.counts.offer }}</div>
+        <span class="muted small">{% if a.interview_rate is not none %}{{ a.interview_rate }}% of submitted{% else %}—{% endif %}</span></div>
+    <div class="card stat"><div class="stat-top">Offers / rejections</div><div class="stat-value">{{ a.counts.offer }} / {{ a.counts.rejected }}</div>
+        <span class="muted small">{% if a.offer_rate is not none %}offer rate {{ a.offer_rate }}%{% else %}—{% endif %}</span></div>
+</div>
+
+<section class="card" aria-labelledby="insights-title">
+    <div class="card-head"><h2 id="insights-title"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Observations</h2></div>
+    <ul class="list">
+        {% for note in a.insights %}<li><i class="fa-solid fa-circle-info" style="color: var(--primary);" aria-hidden="true"></i><span>{{ note }}</span></li>{% endfor %}
+    </ul>
+</section>
+
+<div class="grid grid-2" style="align-items: start;">
+
+    <section class="card" aria-labelledby="status-title">
+        <div class="card-head"><h2 id="status-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> By status</h2></div>
+        <ul class="list">
+            {% for key, label in labels.items() %}
+            {% set n = a.counts[key] %}
+            <li style="flex-direction: column; align-items: stretch; gap: 6px;">
+                <div style="display: flex; justify-content: space-between;"><span>{{ label }}</span><strong>{{ n }}</strong></div>
+                <div class="meter-track" role="img" aria-label="{{ label }}: {{ n }} of {{ a.total }}"><div class="meter-fill" style="width: {{ (n / a.total * 100)|round(1) }}%"></div></div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="card" aria-labelledby="upcoming-title">
+        <div class="card-head"><h2 id="upcoming-title"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Upcoming interviews</h2></div>
+        {% if a.upcoming %}
+        <ul class="list">
+            {% for r in a.upcoming %}<li><span><strong>{{ r.interview_on.strftime("%a %d %b %Y") }}</strong> — {{ r.job_title }} · {{ r.company }}</span></li>{% endfor %}
+        </ul>
+        <a href="/interview-sim" class="btn btn-ghost btn-sm" style="margin-top: 10px;">Practise in the Interview Simulator</a>
+        {% else %}<p class="muted small">No interview dates added.</p>{% endif %}
+    </section>
+
+</div>
+
+<section class="card" aria-labelledby="trend-title">
+    <div class="card-head"><h2 id="trend-title"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Monthly trend</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Month</th>{% for key, label in labels.items() %}<th>{{ label }}</th>{% endfor %}<th>Total</th></tr></thead>
+            <tbody>
+                {% for m in a.months %}<tr><td>{{ m.month }}</td>{% for key in labels %}<td>{{ m[key] }}</td>{% endfor %}<td><strong>{{ m.total }}</strong></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if a.versions %}
+<section class="card" aria-labelledby="versions-title">
+    <div class="card-head"><h2 id="versions-title"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Resume versions used</h2></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Resume version</th><th>Submitted</th><th>Reached interview</th></tr></thead>
+            <tbody>{% for v in a.versions %}<tr><td>{{ v.label }}</td><td>{{ v.applications }}</td><td>{{ v.interviews }}</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <p class="muted small" style="margin-top: 8px;">This shows what happened with each version. It does not prove a version caused more interviews: the jobs and timing were different.</p>
+</section>
+{% endif %}
+
+</div>
+{% endif %}
+
+{% endblock %}

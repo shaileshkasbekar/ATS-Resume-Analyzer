@@ -147,3 +147,25 @@
     {% endif %}
 </li>
 {%- endmacro %}
+
+
+{# Saved resume picker used by the career platform modules (value "v:<id>" or "jd:<id>") #}
+{% macro resume_select(sources, selected="", required=false) -%}
+<div class="field">
+    <label for="resume_source">Your resume</label>
+    <select class="input" id="resume_source" name="resume_source" {% if required %}required{% endif %}>
+        <option value="">{{ "Choose a saved resume" if required else "No resume" }}</option>
+        {% if sources.versions %}
+        <optgroup label="Resume versions">
+            {% for v in sources.versions %}<option value="v:{{ v.version_id }}" {% if selected == "v:" ~ v.version_id %}selected{% endif %}>{{ v.label }}</option>{% endfor %}
+        </optgroup>
+        {% endif %}
+        {% if sources.analyses %}
+        <optgroup label="Resume from a recent job match">
+            {% for a in sources.analyses %}<option value="jd:{{ a.jd_result_id }}" {% if selected == "jd:" ~ a.jd_result_id %}selected{% endif %}>{{ a.file_name }} — {{ a.job_title or "Job match" }}</option>{% endfor %}
+        </optgroup>
+        {% endif %}
+    </select>
+    {% if not sources.versions and not sources.analyses %}<span class="field-hint">No saved resume yet. <a href="/job-match">Run a job match</a> or <a href="/resumes">save a resume version</a> first.</span>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,5 +1,5 @@
 """
-The five specialist agents.
+The specialist agents (five core agents plus the job market and career mentor agents).
 
 Each agent is the same loop (agents/llm.py) with a different:
 - role and instructions (system prompt)
@@ -97,9 +97,39 @@ Your job: turn the skill gaps into a personalised plan - an ordered learning roa
 projects that prove the missing skills, and concrete next career steps.
 Call build_learning_roadmap and recommend_projects (run a job match first if a tool says so).""",
     },
+
+    "job_market": {
+        "title": "Job Market Agent",
+        "icon": "fa-briefcase",
+        "purpose": "Finds real job postings that fit the resume and counts which skills those postings ask for.",
+        "tools": ["discover_jobs", "skill_demand", "recall_user_memory"],
+        "prompt": """You are the Job Market Agent.
+Your job: find real job postings for the user's target role and show which skills those postings ask for.
+Use the role from the goal, the job title or the remembered target_role as the search query (short, e.g.
+"python developer"). Call discover_jobs, then skill_demand with the same query.
+Only mention postings, companies and numbers that the tool results contain. Say that demand numbers
+describe the fetched sample of postings, not the whole job market. If no postings were found, say so.""",
+    },
+
+    "career_mentor": {
+        "title": "Career Mentor Agent",
+        "icon": "fa-user-graduate",
+        "purpose": "Reviews progress across interviews, GitHub, the learning roadmap and past matches, and suggests next steps.",
+        "tools": ["recall_user_memory", "get_interview_history", "get_github_summary",
+                  "get_roadmap_progress", "get_past_analyses"],
+        "prompt": """You are the Career Mentor Agent.
+Your job: look at the user's real progress - past job match scores, mock interview results, GitHub
+analysis and learning roadmap - and suggest the next 3 concrete steps.
+Call the tools you need. If a part has no data (for example no interview yet), suggest the page to
+use (Interview Simulator, GitHub Portfolio, Roadmap) instead of guessing.""",
+    },
 }
 
 ORDER = ["resume_analysis", "job_matching", "skill_gap", "resume_improvement", "career_roadmap"]
+
+# Newer agents: only run when the goal asks for them (they use external job APIs or history).
+EXTRA = ["job_market", "career_mentor"]
+ALL_ORDER = ORDER + EXTRA
 
 # Agents that need a job match. The planner puts job_matching before them.
 NEEDS_MATCH = {"skill_gap", "resume_improvement", "career_roadmap"}
@@ -132,5 +162,13 @@ def fallback_plan(agent, ctx, remembered):
 
     if agent == "career_roadmap":
         return [("build_learning_roadmap", {}), ("recommend_projects", {})]
+
+    if agent == "job_market":
+        query = ctx.job_title or remembered.get("target_role") or ""
+        return [("discover_jobs", {"query": query}), ("skill_demand", {"query": query})] if query else []
+
+    if agent == "career_mentor":
+        return [("get_past_analyses", {}), ("get_interview_history", {}), ("get_github_summary", {}),
+                ("get_roadmap_progress", {})]
 
     return []

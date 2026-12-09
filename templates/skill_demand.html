@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resume_select %}
+
+{% block title %}Skill Demand{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Skill demand</span>
+        <h1>Which skills do real postings ask for?</h1>
+        <p>Counts skills across live postings for a role and compares them with your resume.</p>
+    </div>
+    <a href="/discover" class="btn btn-ghost"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> Job discovery</a>
+</div>
+
+<div class="stack">
+
+<form method="POST" class="card" data-loading="analysis">
+    {{ csrf_field() }}
+    <div class="grid grid-2">
+        <div class="field">
+            <label for="query">Job role</label>
+            <input class="input" id="query" name="query" maxlength="100" required value="{{ query }}" placeholder="python developer">
+        </div>
+        {{ resume_select(sources, source) }}
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Check demand</button>
+</form>
+
+{% if result %}
+{% for e in found.errors %}<p class="small"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ e }}</p>{% endfor %}
+
+{% if not result.total %}
+<section class="card"><p class="muted">No postings with enough text were found for “{{ query }}”, so no demand can be shown.</p></section>
+{% else %}
+<section class="card" aria-labelledby="dem-title">
+    <div class="card-head">
+        <h2 id="dem-title">Skills in {{ result.total }} postings for “{{ query }}”</h2>
+        <span class="muted small">Sources: {{ found.sources|join(", ") }}</span>
+    </div>
+    {% if result.small_sample %}<p class="small"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Only {{ result.total }} postings: treat these numbers as a rough hint.</p>{% endif %}
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th scope="col">Skill</th><th scope="col">Postings</th><th scope="col">Demand</th>
+            {% if previous_day %}<th scope="col">Since {{ previous_day.strftime("%d %b") }}</th>{% endif %}
+            {% if result.skills and result.skills[0].evidence is not none %}<th scope="col">Your resume</th><th scope="col">Priority</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for s in result.skills %}
+        <tr>
+            <td>{{ s.skill }}</td>
+            <td>{{ s.count }} of {{ result.total }} ({{ s.share }}%)</td>
+            <td><span class="badge tint-{{ {'high': 'good', 'medium': 'ok', 'low': 'info'}[s.level] }}">{{ s.level }}</span></td>
+            {% if previous_day %}<td>{{ {"up": "↑ more", "down": "↓ fewer", "steady": "→ same", "new": "new"}.get(s.trend, "—") }}</td>{% endif %}
+            {% if s.evidence is not none %}
+            <td>{{ {"used": "used in projects/experience", "listed": "only listed", "missing": "not on resume"}[s.evidence] }}</td>
+            <td>{% if s.priority == "done" %}<span class="muted small">—</span>{% else %}<span class="badge tint-{{ {'high': 'low', 'medium': 'ok', 'low': 'info'}[s.priority] }}">{{ s.priority }}</span>{% endif %}</td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="muted small" style="margin-top: 10px;">Demand = share of the fetched postings that mention the skill (high ≥ 30%, medium ≥ 10%). It describes this sample of postings, not the whole job market. {% if not previous_day %}A trend appears after you check the same role again on another day.{% endif %}</p>
+</section>
+{% endif %}
+{% endif %}
+
+</div>
+
+{% endblock %}

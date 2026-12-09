@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Simulator{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">AI interview simulator</span>
+        <h1>Practise a real interview</h1>
+        <p>The AI interviewer asks {{ per_session }} questions, one at a time, with follow-ups on your answers, then gives you a report.</p>
+    </div>
+    <a href="/company-prep" class="btn btn-ghost"><i class="fa-solid fa-building" aria-hidden="true"></i> Company preparation</a>
+</div>
+
+<div class="grid grid-2" style="align-items: start;">
+
+    <form method="POST" action="/interview-sim/start" class="card">
+        {{ csrf_field() }}
+        <div class="card-head"><h2><i class="fa-solid fa-play" aria-hidden="true"></i> Start an interview</h2></div>
+        <div class="field">
+            <label for="kind">Interview type</label>
+            <select class="input" id="kind" name="kind">
+                {% for key, label in kinds.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="role">Target role</label>
+            <input class="input" type="text" id="role" name="role" maxlength="200" placeholder="Junior Backend Developer">
+        </div>
+        <div class="field">
+            <label for="company">Company (optional)</label>
+            <input class="input" type="text" id="company" name="company" maxlength="200" placeholder="Any company">
+        </div>
+        {% if analyses %}
+        <div class="field">
+            <label for="jd_result_id">Use my resume from a job match (optional)</label>
+            <select class="input" id="jd_result_id" name="jd_result_id">
+                <option value="">No resume — general questions</option>
+                {% for a in analyses %}<option value="{{ a.jd_result_id }}">{{ a.job_title or "Job match" }} — {{ a.file_name }}</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-comments" aria-hidden="true"></i> Start interview</button>
+        <p class="muted small" style="margin-top: 8px;">Questions are practice material, not a prediction of what a company will ask.</p>
+    </form>
+
+    <section class="card" aria-labelledby="past-title">
+        <div class="card-head"><h2 id="past-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Your interviews</h2></div>
+        {% if sessions %}
+        <ul class="list">
+            {% for s in sessions %}
+            <li style="align-items: center;">
+                <span class="badge tint-{{ 'good' if s.status == 'done' else 'info' }}">{{ 'done' if s.status == 'done' else 'in progress' }}</span>
+                <a href="/interview-sim/{{ s.session_id }}" style="flex: 1; min-width: 0;">{{ kinds[s.kind] }}{% if s.role %} · {{ s.role }}{% endif %}{% if s.company %} · {{ s.company }}{% endif %}</a>
+                {% if s.report and s.report.overall is not none %}<strong>{{ s.report.overall }}/100</strong>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}<p class="muted small">No interviews yet.</p>{% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resume_select %}
+
+{% block title %}GitHub Portfolio{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">GitHub portfolio</span>
+        <h1>How your GitHub supports your resume</h1>
+        <p>Checks your public repositories for technologies, README quality and relevance to a target job.</p>
+    </div>
+</div>
+
+<div class="stack">
+
+<form method="POST" class="card" data-loading="analysis">
+    {{ csrf_field() }}
+    <div class="grid grid-2">
+        <div class="field">
+            <label for="username">GitHub username</label>
+            <input class="input" id="username" name="username" maxlength="39" required
+                   value="{{ row.username if row else '' }}" placeholder="your-username" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="job_id">Target job (optional)</label>
+            <select class="input" id="job_id" name="job_id">
+                <option value="">No target job</option>
+                {% for j in saved_jobs %}<option value="{{ j.job_id }}">{{ j.title }}{% if j.company %} — {{ j.company }}{% endif %}</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+    {{ resume_select(sources) }}
+    <button type="submit" class="btn btn-primary"><i class="fa-brands fa-github" aria-hidden="true"></i> Analyse GitHub</button>
+    <p class="muted small" style="margin-top: 8px;">Public repositories only. Connecting private repositories (GitHub sign-in) is not available yet.</p>
+</form>
+
+{% if result %}
+
+<section class="card" aria-labelledby="gh-title">
+    <div class="card-head">
+        <h2 id="gh-title"><a href="{{ result.url }}" target="_blank" rel="noopener">{{ result.name or result.username }}</a></h2>
+        <span class="muted small">Checked {{ row.fetched_at.strftime("%d %b %Y") if row.fetched_at else "" }}</span>
+    </div>
+    <div class="grid grid-4" style="margin-top: 4px;">
+        <div class="card stat"><div class="stat-top">Public repositories</div><div class="stat-value">{{ result.public_repos }}</div></div>
+        <div class="card stat"><div class="stat-top">Analysed (top by stars)</div><div class="stat-value">{{ result.analysed }}</div></div>
+        <div class="card stat"><div class="stat-top">Technologies seen</div><div class="stat-value">{{ result.skills_seen|length }}</div></div>
+        <div class="card stat"><div class="stat-top">Forks/archived skipped</div><div class="stat-value">{{ result.forks_skipped }}</div></div>
+    </div>
+    {% if result.rate_limited %}<p class="small" style="margin-top: 10px;"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> GitHub's rate limit was nearly reached, so some README files were not read.</p>{% endif %}
+    <p class="section-label" style="margin-top: 14px;">Technologies seen in your repositories</p>
+    <div class="chips">{% for s in result.skills_seen %}<span class="chip chip-info">{{ s }}</span>{% else %}<span class="muted small">None detected.</span>{% endfor %}</div>
+</section>
+
+{% if result.target_skills %}
+<section class="card" aria-labelledby="target-title">
+    <div class="card-head"><h2 id="target-title"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> For {{ result.job_title or "your target job" }}</h2></div>
+    <p class="section-label">Not seen in any analysed repository</p>
+    <div class="chips">{% for s in result.missing_for_target %}<span class="chip chip-low">{{ s }}</span>{% else %}<span class="muted small">Every required skill appears somewhere in your repositories.</span>{% endfor %}</div>
+    {% if result.showcase %}<p class="small" style="margin-top: 10px;"><strong>Pin these repositories:</strong> {{ result.showcase|join(", ") }}</p>{% endif %}
+</section>
+{% elif result.showcase %}
+<section class="card"><p class="small"><strong>Repositories worth pinning:</strong> {{ result.showcase|join(", ") }}</p></section>
+{% endif %}
+
+{% if result.compared_resume and result.claims %}
+<section class="card" aria-labelledby="claims-title">
+    <div class="card-head"><h2 id="claims-title"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Resume skills vs GitHub</h2></div>
+    <div class="chips">
+        {% for c in result.claims %}<span class="chip {{ 'chip-good' if c.status == 'seen' else '' }}">{% if c.status == 'seen' %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% endif %} {{ c.skill }}</span>{% endfor %}
+    </div>
+    <p class="muted small" style="margin-top: 8px;">Green = also seen on GitHub. Grey = not seen in public repositories. That does not mean the claim is false, but a small public project would back it up.</p>
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="repos-title">
+    <div class="card-head"><h2 id="repos-title"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Repositories</h2></div>
+    <ul class="list">
+        {% for r in result.repos %}
+        <li style="flex-direction: column; align-items: stretch; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; gap: 10px;">
+                <a href="{{ r.url }}" target="_blank" rel="noopener"><strong>{{ r.name }}</strong></a>
+                <span class="badge tint-{{ 'good' if r.quality >= 80 else ('ok' if r.quality >= 50 else 'low') }}">presentation {{ r.quality }}/100</span>
+            </div>
+            {% if r.description %}<span class="small">{{ r.description }}</span>{% endif %}
+            <span class="muted small">{{ r.skills|join(", ") or r.language or "No technologies detected" }}{% if r.stars %} · ★ {{ r.stars }}{% endif %}{% if r.pushed_at %} · updated {{ r.pushed_at }}{% endif %}</span>
+            {% for p in r.problems %}<span class="small"><i class="fa-solid fa-angle-right" aria-hidden="true"></i> {{ p }}</span>{% endfor %}
+        </li>
+        {% else %}<li class="muted small">No public repositories of your own found.</li>{% endfor %}
+    </ul>
+</section>
+
+<p class="muted small">{{ result.disclaimer }}</p>
+
+<form method="POST" action="/github/delete">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn-ghost btn-sm" data-confirm="Remove the saved GitHub analysis?">Remove saved analysis</button>
+</form>
+
+{% endif %}
+
+</div>
+
+{% endblock %}
