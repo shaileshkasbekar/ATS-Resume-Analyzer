@@ -151,10 +151,15 @@
 
 {# Saved resume picker used by the career platform modules (value "v:<id>" or "jd:<id>") #}
 {% macro resume_select(sources, selected="", required=false) -%}
+{# Default: the newest saved resume, so users don't have to pick it every time #}
+{% if selected is none or selected == "" %}
+    {% if sources.versions %}{% set selected = "v:" ~ sources.versions[0].version_id %}
+    {% elif sources.analyses %}{% set selected = "jd:" ~ sources.analyses[0].jd_result_id %}{% endif %}
+{% endif %}
 <div class="field">
     <label for="resume_source">Your resume</label>
     <select class="input" id="resume_source" name="resume_source" {% if required %}required{% endif %}>
-        <option value="">{{ "Choose a saved resume" if required else "No resume" }}</option>
+        <option value="{{ '' if required else 'none' }}">{{ "Choose a saved resume" if required else "Don't use a resume" }}</option>
         {% if sources.versions %}
         <optgroup label="Resume versions">
             {% for v in sources.versions %}<option value="v:{{ v.version_id }}" {% if selected == "v:" ~ v.version_id %}selected{% endif %}>{{ v.label }}</option>{% endfor %}

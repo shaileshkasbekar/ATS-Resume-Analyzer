@@ -897,3 +897,142 @@ kbd {
     text-align: center;
     border-top: 1px solid var(--border);
 }
+
+
+/* =========================================
+   Job-search journey checklist (dashboard, tools guide)
+   ========================================= */
+
+.journey-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.journey-list a {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    height: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+}
+
+.journey-list a:hover {
+    background: var(--surface-2);
+}
+
+.journey-list .journey-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.journey-dot {
+    flex: 0 0 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--text-2);
+}
+
+.journey-list .done .journey-dot {
+    background: var(--good-soft);
+    color: var(--good);
+}
+
+.journey-list .done strong {
+    color: var(--text-2);
+}
+
+.journey-list .next a {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.journey-list .next .journey-dot {
+    background: var(--primary);
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    .journey-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    .journey-list { grid-template-columns: 1fr; }
+}
+
+
+/* Tools guide cards */
+
+.tool-card h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.tool-card p {
+    margin: 0;
+}
+
+.tool-card .tool-need {
+    color: var(--text-2);
+}
+
+.tool-card .badge {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+
+/* "What you will get" box on pages that need something first */
+
+.how-it-works {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: how;
+}
+
+.how-it-works li {
+    counter-increment: how;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.how-it-works li::before {
+    content: counter(how);
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.how-it-works strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+@media (max-width: 800px) {
+    .how-it-works { grid-template-columns: 1fr; }
+}

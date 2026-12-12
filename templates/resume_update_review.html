@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Review resume changes{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Update resume with AI · step 2 of 3</span>
+        <h1>Review the suggested changes</h1>
+        <p>Untick what you don't want and edit any text. Nothing is saved until you click "Save as new version".</p>
+    </div>
+    <a href="/resumes/update?source={{ source }}" class="btn btn-ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Change my message</a>
+</div>
+
+<div class="stack">
+
+<section class="card">
+    <p class="section-label">You wrote</p>
+    <p class="small" style="white-space: pre-wrap;">{{ message }}</p>
+    {% for n in proposal.notes %}<p class="small" style="margin-top: 8px;"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ n }}</p>{% endfor %}
+</section>
+
+{% if proposal.changes %}
+
+<form method="POST" action="/resumes/update/save" class="stack" data-loading="analysis">
+    {{ csrf_field() }}
+    <input type="hidden" name="resume_source" value="{{ source }}">
+
+    {% for c in proposal.changes %}
+    {% set i = loop.index0 %}
+    <section class="card" aria-labelledby="change-{{ i }}">
+        <div class="card-head">
+            <h2 id="change-{{ i }}" style="font-size: 16px;">
+                {% if c.action == "replace" %}<i class="fa-solid fa-pen" aria-hidden="true"></i> Rewrite a line in {{ sections[c.section] }}
+                {% else %}<i class="fa-solid fa-plus" aria-hidden="true"></i> Add to {{ sections[c.section] }}{% endif %}
+            </h2>
+            <label class="small" style="display: flex; gap: 6px; align-items: center;">
+                <input type="checkbox" name="include_{{ i }}" value="1" {% if not c.warnings or c.warnings|length == 1 and "[" in c.warnings[0] %}checked{% endif %}> Use this change
+            </label>
+        </div>
+
+        <input type="hidden" name="action_{{ i }}" value="{{ c.action }}">
+        <input type="hidden" name="replaces_{{ i }}" value="{{ c.replaces }}">
+
+        {% if c.action == "replace" %}
+        <p class="small muted"><strong>Current line:</strong> {{ c.replaces }}</p>
+        <input type="hidden" name="section_{{ i }}" value="{{ c.section }}">
+        {% else %}
+        <div class="field" style="max-width: 280px;">
+            <label for="section_{{ i }}">Section</label>
+            <select class="input" id="section_{{ i }}" name="section_{{ i }}">
+                {% for key, title in sections.items() %}<option value="{{ key }}" {% if key == c.section %}selected{% endif %}>{{ title }}</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div class="field">
+            <label for="text_{{ i }}">{{ "New line" if c.action == "replace" else ("Skills to add (comma-separated)" if c.section == "skills" else "Lines to add") }}</label>
+            <textarea class="input" id="text_{{ i }}" name="text_{{ i }}" rows="{{ 2 if c.section == 'skills' else 5 }}" maxlength="1200" style="min-height: {{ '64px' if c.section == 'skills' else '130px' }};">{{ c.text }}</textarea>
+        </div>
+
+        {% if c.reason %}<p class="small muted"><strong>Why:</strong> {{ c.reason }}</p>{% endif %}
+        {% for w in c.warnings %}<p class="small" style="margin-top: 6px;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--ok);" aria-hidden="true"></i> {{ w }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+
+    {% if proposal.questions %}
+    <section class="card">
+        <div class="card-head"><h2 style="font-size: 16px;"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Details that would make it stronger</h2></div>
+        <ul class="list">{% for q in proposal.questions %}<li><span>{{ q }}</span></li>{% endfor %}</ul>
+        <p class="muted small" style="margin-top: 8px;">You can add the answers directly in the text boxes above.</p>
+    </section>
+    {% endif %}
+
+    <section class="card">
+        <div class="card-head"><h2 style="font-size: 16px;"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save</h2></div>
+        <div class="grid grid-2">
+            <div class="field">
+                <label for="label">Name of the new version</label>
+                <input class="input" id="label" name="label" maxlength="100" value="{{ label }}">
+            </div>
+            <div class="field">
+                <label for="template">Layout of the new PDF</label>
+                <select class="input" id="template" name="template">
+                    {% for key, t in templates.items() %}<option value="{{ key }}">{{ t.label }} — {{ t.description }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <label class="small" style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px;">
+            <input type="checkbox" name="tick_roadmap" value="1" checked> Mark learning-roadmap tasks as done for skills I add here
+        </label>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save as new version</button>
+            <a href="/resumes/update?source={{ source }}" class="btn btn-ghost">Start over</a>
+        </div>
+        <p class="muted small" style="margin-top: 8px;">Your current resume stays as it is. You can compare both versions afterwards.</p>
+    </section>
+</form>
+
+{% else %}
+
+<div class="card empty-state">
+    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+    <h3>No changes to suggest</h3>
+    <p>Add a bit more detail: what you built or learned, with which tools, and what the result was.</p>
+    <a href="/resumes/update?source={{ source }}" class="btn btn-primary">Try again</a>
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import resume_select %}
+
+{% block title %}Update Resume with AI{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Update resume with AI</span>
+        <h1>What's new since your last resume?</h1>
+        <p>Tell us in your own words: a skill you learned, a project you finished, an internship, a certificate, or what you want to improve. You review every change before anything is saved.</p>
+    </div>
+    <a href="/resumes" class="btn btn-ghost"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> My resumes</a>
+</div>
+
+<div class="stack">
+
+<section class="card" aria-labelledby="how-title">
+    <div class="card-head"><h2 id="how-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> How it works</h2></div>
+    <ol class="how-it-works">
+        <li><strong>Tell us what's new</strong><span class="muted small">Type or speak, as if telling a friend. Include tools, dates and results if you know them.</span></li>
+        <li><strong>Review the suggestions</strong><span class="muted small">The AI writes resume lines and puts them in the right section. Edit or untick anything.</span></li>
+        <li><strong>Save a new version</strong><span class="muted small">You get a clean PDF as a new version. Your current resume is never overwritten.</span></li>
+    </ol>
+</section>
+
+{% if not sources.versions and not sources.analyses %}
+
+<div class="card empty-state">
+    <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+    <h3>First, save your current resume</h3>
+    <p>Updating needs a resume to start from. Upload it once on My Resumes; it takes a few seconds.</p>
+    <a href="/resumes" class="btn btn-primary"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Save my resume</a>
+</div>
+
+{% else %}
+
+<form method="POST" class="card" data-loading="analysis">
+    {{ csrf_field() }}
+
+    {{ resume_select(sources, source, required=true) }}
+
+    <div class="field">
+        <label for="message">What's new?</label>
+        <textarea class="input" id="message" name="message" rows="6" minlength="10" maxlength="3000" required
+                  placeholder="Example: I finished a chat app with Flask, Socket.IO and MySQL. About 50 classmates used it. I also learned Docker.">{{ message }}</textarea>
+        <span class="field-hint" data-dictate-status="message">Only what you write here is added. The AI will not invent numbers, tools or companies.</span>
+    </div>
+
+    <p class="section-label">Examples (click to use)</p>
+    <div class="chips" style="margin-bottom: 14px;">
+        {% for e in examples %}<button type="button" class="chip" data-fill="message" data-text="{{ e }}">{{ e }}</button>{% endfor %}
+    </div>
+
+    <div class="actions">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Suggest changes</button>
+        <button type="button" class="btn btn-ghost" data-dictate="message" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i> Speak instead</button>
+    </div>
+</form>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

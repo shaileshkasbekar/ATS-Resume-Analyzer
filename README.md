@@ -26,6 +26,20 @@ It combines a **rule-based scoring engine** (skill matching, weights, technology
 - Works without AI too: the same tools run in a fixed order, so the user still gets results
 - Code: `agents/` (tools, llm loop, specialists, graph, memory, tracking), page: `/agent`, tables: `database/upgrade_v7.sql`
 
+### 🧭 Guided experience
+- **Sidebar organised by the job-search journey:** Your resume → Match & improve → Find jobs → Learn & prepare → Apply & track
+  (one list in `navigation.py` feeds the sidebar, the guide page and the dashboard)
+- **Job-search journey checklist** on the dashboard: 8 steps worked out from your own data, with the next step highlighted
+- **All Tools Guide** (`/tools`): what each tool does, what you need first, and which tools are not ready for you yet
+- Every page that needs something first explains how the tool works and links to the step that comes before it
+
+### ✏️ Update Resume with AI (`/resumes/update`)
+- Tell the AI what is new in your own words (typed or spoken): a skill, project, internship, certificate, or what to improve
+- It suggests resume lines in the right section; you edit, untick or approve each one, then save a **new version** (clean PDF)
+- Checked in code: skills must come from your message, invented numbers become [add real number], claims you did not make
+  ("concurrently", "scalable", ...) and unmentioned technologies are flagged, rewritten lines must exist in your resume
+- Connected: roadmap tasks for the skills you add are ticked off, and the next steps offer a re-match and a version comparison
+
 ### 🚀 Career intelligence modules
 - **Job Discovery** (`/discover`): real postings from Remotive (and Adzuna India when keys are set), ranked by
   match % with your resume using the Job Match rules; matched and missing skills, a short explanation, and

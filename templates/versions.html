@@ -10,8 +10,9 @@
     <div>
         <span class="eyebrow">Resume versions</span>
         <h1>My resumes</h1>
-        <p>Keep every version of your resume, analyze any of them, and compare how your changes affect your scores.</p>
+        <p>Save your resume here once and every tool can reuse it. Keep a new version whenever you change it, and compare how your changes affect your scores.</p>
     </div>
+    {% if versions %}<a href="/resumes/update" class="btn btn-primary"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Update with AI</a>{% endif %}
 </div>
 
 <div class="upload-layout">
@@ -27,16 +28,17 @@
 
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Label</th><th class="hide-sm">File</th><th class="hide-sm">Added</th><th></th></tr></thead>
+                <thead><tr><th>Version</th><th class="hide-sm">Added</th><th></th></tr></thead>
                 <tbody>
                     {% for v in versions %}
                     <tr>
-                        <td><strong>{{ v.label }}</strong></td>
-                        <td class="muted small hide-sm">{{ v.file_name }}</td>
+                        <td><strong>{{ v.label }}</strong><div class="muted small">{{ v.file_name }}</div></td>
                         <td class="muted small hide-sm" style="white-space: nowrap;">{{ v.created_at.strftime("%d %b %Y") if v.created_at else "" }}</td>
                         <td>
                             <div class="row-actions">
-                                <a href="/job-match" class="btn btn-ghost btn-sm" title="Choose this version on the Job Match page">Analyze</a>
+                                <a href="/job-match?version={{ v.version_id }}" class="btn btn-ghost btn-sm" title="Match this version to a job">Analyze</a>
+                                <a href="/resumes/update?source=v:{{ v.version_id }}" class="btn btn-ghost btn-sm" title="Add new skills, projects or certificates with AI">Update</a>
+                                <a href="/resumes/{{ v.version_id }}/file" class="btn btn-ghost btn-sm" aria-label="Download {{ v.label }}" title="Download"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
                                 <form method="POST" action="/resumes/{{ v.version_id }}/delete">
                                     {{ csrf_field() }}
                                     <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete" data-confirm="Delete this version? Past analyses are kept.">

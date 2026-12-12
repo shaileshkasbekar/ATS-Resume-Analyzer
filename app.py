@@ -26,6 +26,9 @@ from routes.ats_lab import ats_lab
 from routes.interview_sim import interview_sim
 from routes.github import github
 from routes.discover import discover
+from routes.guide import guide
+from routes.resume_update import resume_update
+from navigation import STAGES as NAV_STAGES, active_url as nav_active_url
 
 
 # One log format for the whole app (shown in the hosting logs)
@@ -48,7 +51,7 @@ init_security(app)
 
 for blueprint in (auth, upload, dashboard, history, general_analyzer, job_match,
                   assistant, reports, versions, jobs, career, workspace,
-                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover):
+                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update):
     app.register_blueprint(blueprint)
 
 
@@ -62,7 +65,7 @@ def _layout_values():
     # Only needed for the sidebar; must never break a page (e.g. error pages)
 
     if "user_id" not in session:
-        return {"show_admin": False}
+        return {"show_admin": False, "nav_stages": NAV_STAGES, "nav_active": None}
 
     if "show_admin" not in g:
 
@@ -71,7 +74,7 @@ def _layout_values():
         except Exception:
             g.show_admin = False
 
-    return {"show_admin": g.show_admin}
+    return {"show_admin": g.show_admin, "nav_stages": NAV_STAGES, "nav_active": nav_active_url(request.path)}
 
 
 def site_url():

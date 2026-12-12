@@ -202,11 +202,11 @@ p { margin: 0; }
 .nav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
 }
 
 .nav-label {
-    margin: 14px 12px 4px;
+    margin: 12px 12px 4px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -222,7 +222,7 @@ p { margin: 0; }
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     border-radius: var(--radius-sm);
     color: var(--text-2);
     font-weight: 500;
@@ -1417,6 +1417,7 @@ tbody tr:hover {
 
 .row-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     justify-content: flex-end;
 }
@@ -1430,7 +1431,7 @@ tbody tr:hover {
     text-align: center;
 }
 
-.empty-state i {
+.empty-state > i {
     font-size: 36px;
     color: var(--text-3);
 }

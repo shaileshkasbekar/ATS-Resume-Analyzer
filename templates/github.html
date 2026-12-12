@@ -94,6 +94,8 @@
 
 <p class="muted small">{{ result.disclaimer }}</p>
 
+<section class="card next-steps"><p class="section-label">What next?</p><div class="actions"><a href="/resumes/update" class="btn btn-primary btn-sm">Add a project to your resume with AI</a><a href="/pick/projects" class="btn btn-ghost btn-sm">Get project ideas for a job</a><a href="/discover" class="btn btn-ghost btn-sm">Find matching jobs</a></div></section>
+
 <form method="POST" action="/github/delete">
     {{ csrf_field() }}
     <button type="submit" class="btn btn-ghost btn-sm" data-confirm="Remove the saved GitHub analysis?">Remove saved analysis</button>

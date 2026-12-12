@@ -63,50 +63,16 @@
 
         <nav class="nav" id="main-nav" aria-label="Main">
 
-            {% set p = request.path %}
-
-            {% macro nav_link(url, icon, label, active) -%}
-            <a href="{{ url }}" class="{% if active %}active{% endif %}" {% if active %}aria-current="page"{% endif %}>
-                <i class="fa-solid {{ icon }}" aria-hidden="true"></i> {{ label }}
+            {% for stage in nav_stages %}
+            <span class="nav-label">{{ stage.label }}</span>
+            {% for t in stage.tools if t.nav is not defined or t.nav %}
+            {% set on = t.url == nav_active %}
+            <a href="{{ t.url }}" class="{% if on %}active{% endif %}" {% if on %}aria-current="page"{% endif %} title="{{ t.what }}">
+                <i class="fa-solid {{ t.icon }}" aria-hidden="true"></i> {{ t.label }}
             </a>
-            {%- endmacro %}
-
-            <span class="nav-label">Dashboard</span>
-            {{ nav_link("/dashboard", "fa-chart-pie", "Overview", p == "/dashboard") }}
-            {{ nav_link("/action-center", "fa-list-check", "Action Center", p == "/action-center") }}
-
-            <span class="nav-label">Resume Tools</span>
-            {{ nav_link("/job-match", "fa-handshake", "Job Match", p == "/job-match" or p.startswith("/history/jd")) }}
-            {{ nav_link("/general-analyzer", "fa-magnifying-glass-chart", "Resume Quality", p == "/general-analyzer" or p.startswith("/history/general")) }}
-            {{ nav_link("/pick/assistant", "fa-wand-magic-sparkles", "Resume Improvement", p == "/pick/assistant" or p.startswith("/assistant")) }}
-            {{ nav_link("/pick/optimize", "fa-file-pen", "Resume Builder", p == "/pick/optimize" or p.startswith("/optimize")) }}
-            {{ nav_link("/upload", "fa-bullseye", "ATS Role Check", p == "/upload" or p.startswith("/history/ats")) }}
-            {{ nav_link("/ats-lab", "fa-flask", "ATS Compatibility Lab", p.startswith("/ats-lab")) }}
-
-            <span class="nav-label">Career Tools</span>
-            {{ nav_link("/agent", "fa-robot", "Career Agent", p.startswith("/agent")) }}
-            {{ nav_link("/roadmap", "fa-graduation-cap", "Learning Roadmap", p.startswith("/roadmap")) }}
-            {{ nav_link("/pick/projects", "fa-lightbulb", "Project Ideas", p == "/pick/projects" or p.startswith("/projects")) }}
-            {{ nav_link("/pick/interview", "fa-comments", "Mock Interview", p == "/pick/interview" or p.startswith("/interview/")) }}
-            {{ nav_link("/interview-sim", "fa-microphone", "Interview Simulator", p.startswith("/interview-sim")) }}
-            {{ nav_link("/company-prep", "fa-building", "Company Prep", p.startswith("/company-prep")) }}
-            {{ nav_link("/github", "fa-code", "GitHub Portfolio", p.startswith("/github")) }}
-
-            <span class="nav-label">Job Market</span>
-            {{ nav_link("/discover", "fa-magnifying-glass", "Job Discovery", p.startswith("/discover")) }}
-            {{ nav_link("/skill-demand", "fa-chart-column", "Skill Demand", p.startswith("/skill-demand")) }}
-
-            <span class="nav-label">My Workspace</span>
-            {{ nav_link("/resumes", "fa-code-branch", "Resume Versions", p.startswith("/resumes")) }}
-            {{ nav_link("/jobs", "fa-bookmark", "Saved Jobs", p.startswith("/jobs")) }}
-            {{ nav_link("/jobs#compare", "fa-table-columns", "Job Comparison", false) }}
-            {{ nav_link("/applications", "fa-briefcase", "Applications", p == "/applications" or (p.startswith("/applications/") and p != "/applications/analytics")) }}
-            {{ nav_link("/applications/analytics", "fa-chart-line", "Application Analytics", p == "/applications/analytics") }}
-            {{ nav_link("/history", "fa-clock-rotate-left", "History", p == "/history") }}
-
-            <span class="nav-label">Settings</span>
-            {{ nav_link("/settings", "fa-gear", "Profile & Password", p.startswith("/settings")) }}
-            {% if show_admin %}{{ nav_link("/admin", "fa-user-shield", "Admin: roles & skills", p.startswith("/admin")) }}{% endif %}
+            {% endfor %}
+            {% endfor %}
+            {% if show_admin %}<a href="/admin" class="{% if request.path.startswith('/admin') %}active{% endif %}"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Admin: roles & skills</a>{% endif %}
 
         </nav>
 

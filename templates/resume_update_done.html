@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Resume updated{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Update resume with AI · done</span>
+        <h1>“{{ version.label }}” is saved</h1>
+        <p>Your new resume version is ready, and your earlier version is unchanged. Here is what you can do next.</p>
+    </div>
+</div>
+
+<div class="grid grid-3">
+
+    <a href="/job-match?version={{ version.version_id }}" class="card action-card featured">
+        <div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></div>
+        <h2>Check it against a job</h2>
+        <p>See how the new version scores for a job posting.</p>
+        <span class="go">Job match <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
+
+    {% if previous %}
+    <a href="/resumes/compare?a={{ previous }}&b={{ version.version_id }}" class="card action-card">
+        <div class="stat-icon tint-info" aria-hidden="true"><i class="fa-solid fa-code-compare"></i></div>
+        <h2>Compare with the old version</h2>
+        <p class="muted">Skills added and lines changed, side by side.</p>
+        <span class="go">Compare <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
+    {% else %}
+    <a href="/resumes" class="card action-card">
+        <div class="stat-icon tint-info" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></div>
+        <h2>See all versions</h2>
+        <p class="muted">Download the PDF or compare versions.</p>
+        <span class="go">My resumes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
+    {% endif %}
+
+    <a href="/discover" class="card action-card">
+        <div class="stat-icon tint-good" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h2>Find matching jobs</h2>
+        <p class="muted">Search real openings ranked by your new resume.</p>
+        <span class="go">Job discovery <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
+
+</div>
+
+{% if saved_jobs %}
+<section class="card" style="margin-top: 18px;">
+    <div class="card-head"><h2 style="font-size: 16px;"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Re-check a saved job with the new version</h2></div>
+    <ul class="list">
+        {% for j in saved_jobs %}
+        <li><a href="/job-match?job={{ j.job_id }}&version={{ version.version_id }}">{{ j.title or "Saved job" }}{% if j.company %} · {{ j.company }}{% endif %}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<p style="margin-top: 18px;"><a href="/resumes/update?source=v:{{ version.version_id }}" class="btn btn-ghost"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Add something else</a></p>
+
+{% endblock %}

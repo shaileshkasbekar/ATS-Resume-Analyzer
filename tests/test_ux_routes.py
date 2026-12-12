@@ -55,7 +55,9 @@ def test_sidebar_groups_and_active_page(client, test_db):
 
     page = client.get("/roadmap").data
 
-    for group in (b"Dashboard", b"Resume Tools", b"Career Tools", b"My Workspace", b"Settings"):
+    # Sidebar is grouped by the steps of a job search (navigation.py)
+    for group in (b"Dashboard", b"1 \xc2\xb7 Your resume", b"2 \xc2\xb7 Match &amp; improve", b"4 \xc2\xb7 Learn &amp; prepare",
+                  b"5 \xc2\xb7 Apply &amp; track", b"Settings"):
         assert group in page
 
     assert re.search(rb'href="/roadmap" class="active" aria-current="page"', page)

@@ -9,7 +9,7 @@
 <div class="page-head">
     <div>
         <span class="eyebrow">{{ info.label }}</span>
-        <h1>Choose a job match</h1>
+        <h1>{{ "Choose a job match" if analyses else info.label }}</h1>
         <p>{{ info.intro }}</p>
     </div>
 </div>
@@ -49,11 +49,19 @@
 
 {% else %}
 
+<div class="stack">
+<section class="card" aria-labelledby="how-title">
+    <div class="card-head"><h2 id="how-title"><i class="fa-solid {{ info.icon }}" aria-hidden="true"></i> How {{ info.label }} works</h2></div>
+    <ol class="how-it-works">
+        {% for title, text in info.steps %}<li><strong>{{ title }}</strong><span class="muted small">{{ text }}</span></li>{% endfor %}
+    </ol>
+</section>
 <div class="card empty-state">
-    <i class="fa-solid {{ info.icon }}"></i>
+    <i class="fa-solid fa-handshake" aria-hidden="true"></i>
     <h3>No job matches yet</h3>
-    <p>{{ info.label }} works on a job match. Match your resume to a job first.</p>
-    <a href="/job-match" class="btn btn-primary"><i class="fa-solid fa-handshake"></i> Match a job</a>
+    <p>{{ info.label }} works on a job match: your resume compared with one job description. It takes about a minute.</p>
+    <a href="/job-match" class="btn btn-primary"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Match a job</a>
+</div>
 </div>
 
 {% endif %}

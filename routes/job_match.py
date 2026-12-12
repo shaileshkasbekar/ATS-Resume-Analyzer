@@ -229,6 +229,11 @@ def match_job():
                     company=previous.get("company_name") or ""
                 )
 
+        # Use a saved resume version: /job-match?version=<id> (can be combined with ?job=)
+
+        if has_versions and request.args.get("version", "").isdigit():
+            prefill["resume_version_id"] = int(request.args["version"])
+
         return _render_form(prefill)
 
 

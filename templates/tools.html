@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_journey_card.html" import journey_card %}
+
+{% block title %}All Tools Guide{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Guide</span>
+        <h1>What can you do here?</h1>
+        <p>Every tool, grouped by the steps of a job search. Each card says what the tool does and what you need before you start.</p>
+    </div>
+</div>
+
+<div class="stack">
+
+{{ journey_card(journey, compact=true) }}
+
+{% for stage in stages %}
+<section aria-labelledby="stage-{{ stage.key }}">
+    <div class="section-title">
+        <h2 id="stage-{{ stage.key }}">{{ stage.label }}</h2>
+        {% if stage.intro %}<p>{{ stage.intro }}</p>{% endif %}
+    </div>
+    <div class="grid grid-3">
+        {% for t in stage.tools %}
+        <a href="{{ t.url }}" class="card action-card tool-card">
+            <div class="stat-icon tint-primary" aria-hidden="true"><i class="fa-solid {{ t.icon }}"></i></div>
+            <h3>{{ t.label }}</h3>
+            <p class="muted small">{{ t.what }}</p>
+            <p class="small tool-need"><strong>You need:</strong> {{ t.need }}</p>
+            {% if t.blocked %}<span class="badge tint-ok">{{ t.blocked }}</span>{% else %}<span class="go">Open <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{# The job-search journey checklist. journey = routes.guide.journey_steps(...) #}
+
+{% macro journey_card(journey, compact=false) -%}
+<section class="card" aria-labelledby="journey-title">
+    <div class="card-head">
+        <h2 id="journey-title"><i class="fa-solid fa-route" aria-hidden="true"></i> Your job-search journey</h2>
+        <span class="muted small">{{ journey.done }} of {{ journey.total }} steps done</span>
+    </div>
+    <div class="meter-track" role="img" aria-label="{{ journey.done }} of {{ journey.total }} steps done" style="margin-bottom: 14px;">
+        <div class="meter-fill good" style="width: {{ (journey.done / journey.total * 100)|round|int }}%"></div>
+    </div>
+    <ol class="journey-list">
+        {% for s in journey.steps %}
+        <li class="{{ 'done' if s.done else ('next' if s.next else '') }}">
+            <a href="{{ s.url }}">
+                <span class="journey-dot" aria-hidden="true">{% if s.done %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}</span>
+                <span class="journey-text">
+                    <strong>{{ s.title }}{% if s.next %} <span class="badge tint-primary">Next</span>{% endif %}{% if s.done %}<span class="sr-only"> (done)</span>{% endif %}</strong>
+                    {% if not compact or s.next %}<span class="muted small">{{ s.text }}</span>{% endif %}
+                </span>
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+{%- endmacro %}

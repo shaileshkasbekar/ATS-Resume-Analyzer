@@ -53,7 +53,7 @@ def jobs():
 
         if resume_text:
             ranked = recommend(resume_text, found["jobs"])
-        elif source:
+        elif source and source != "none":
             flash("The text of that resume is not available any more. Please choose another one.", "warning")
 
     return render_template("discover.html", query=query, source=source, found=found, ranked=ranked,

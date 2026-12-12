@@ -2,6 +2,7 @@
 
 {% from "_macros.html" import meter, level %}
 {% from "_chart.html" import chart, chart_script %}
+{% from "_journey_card.html" import journey_card %}
 
 {% block title %}Dashboard{% endblock %}
 
@@ -10,9 +11,10 @@
 <div class="page-head">
     <div>
         <span class="eyebrow">Overview</span>
-        <h1>Welcome back, {{ fullname }}</h1>
-        <p>Check your resume, match it to jobs, and improve it step by step.</p>
+        <h1>{{ "Welcome" if (total_resumes == 0 and total_versions == 0) else "Welcome back" }}, {{ fullname }}</h1>
+        <p>{% if (total_resumes == 0 and total_versions == 0) %}This is your career workspace: check your resume, match it to jobs, find openings, practise interviews and track applications. Follow the steps below.{% else %}Check your resume, match it to jobs, and improve it step by step.{% endif %}</p>
     </div>
+    <a href="/tools" class="btn btn-ghost"><i class="fa-solid fa-compass" aria-hidden="true"></i> All tools guide</a>
 </div>
 
 
@@ -44,22 +46,19 @@
 </div>
 
 
-{% if total_resumes == 0 %}
+{% if (total_resumes == 0 and total_versions == 0) %}
 
 <!-- ================= ONBOARDING ================= -->
 
-<div class="card" style="margin-top: 24px;">
+<div style="margin-top: 24px;">{{ journey_card(journey) }}</div>
+
+<div class="card" style="margin-top: 18px;">
     <div class="card-head"><h2><i class="fa-solid fa-rocket" aria-hidden="true"></i> How to get started</h2></div>
-    <p class="muted">Four steps from your current resume to an application-ready one.</p>
-    <ol class="onboarding">
-        <li><strong>Upload your resume</strong>A text-based PDF, up to 5 MB.</li>
-        <li><strong>Add a job</strong>Paste a job description, or pick a role if you don't have one.</li>
-        <li><strong>Read your result</strong>See what matches, what's missing, and why — with evidence from your resume.</li>
-        <li><strong>Improve and prepare</strong>Accept rewrite suggestions, build a tailored resume, plan learning, practise interviews.</li>
-    </ol>
-    <div class="actions" style="margin-top: 18px;">
-        <a href="/job-match" class="btn btn-primary"><i class="fa-solid fa-handshake" aria-hidden="true"></i> Match my first job</a>
-        <a href="/general-analyzer" class="btn btn-ghost">Or just check my resume</a>
+    <p class="muted">Upload your resume once as a saved version. Every tool can then reuse it, so you never upload it again.</p>
+    <div class="actions" style="margin-top: 12px;">
+        <a href="/resumes" class="btn btn-primary"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Save my resume</a>
+        <a href="/job-match" class="btn btn-ghost">I have a job posting: match it now</a>
+        <a href="/general-analyzer" class="btn btn-ghost">Just check my resume</a>
     </div>
 </div>
 
@@ -79,6 +78,11 @@
         <a href="/action-center" class="btn btn-ghost">All next steps</a>
     </div>
 </div>
+{% endif %}
+
+
+{% if journey.done < journey.total %}
+<div style="margin-top: 18px;">{{ journey_card(journey, compact=true) }}</div>
 {% endif %}
 
 

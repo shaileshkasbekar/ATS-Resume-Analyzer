@@ -10,6 +10,7 @@ from flask import Blueprint, render_template, session
 from models import repository
 from models.repository import _query
 from routes.career import roadmap_progress
+from routes.guide import journey_steps, user_facts
 from security import login_required
 
 
@@ -253,6 +254,7 @@ def dashboard_page():
     return render_template(
         "dashboard.html",
         fullname=session.get("fullname", ""),
+        journey=journey_steps(user_facts(user_id)),
         total_resumes=total_resumes,
         total_versions=len(repository.list_versions(user_id)) if has_versions else 0,
         total_ats=ats["n"],

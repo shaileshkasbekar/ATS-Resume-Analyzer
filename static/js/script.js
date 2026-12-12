@@ -853,3 +853,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
+
+
+// Keep the current page's sidebar link visible (the sidebar scrolls on small screens)
+(function () {
+    var active = document.querySelector("#main-nav a.active");
+    var sidebar = document.getElementById("sidebar");
+    if (active && sidebar && active.offsetTop > sidebar.clientHeight - 120) {
+        sidebar.scrollTop = active.offsetTop - sidebar.clientHeight / 2;
+    }
+})();
+
+
+// Example chips: <button data-fill="textarea-id" data-text="..."> puts the example into the box
+document.querySelectorAll("[data-fill]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+        var box = document.getElementById(chip.getAttribute("data-fill"));
+        if (!box) { return; }
+        box.value = box.value.trim() ? box.value.trim() + "\n" + chip.getAttribute("data-text") : chip.getAttribute("data-text");
+        box.focus();
+    });
+});

@@ -24,14 +24,26 @@ workspace = Blueprint("workspace", __name__)
 # Tools that need a saved job match, and where they live
 
 TOOLS = {
-    "assistant": {"label": "Resume Improvement", "icon": "fa-wand-magic-sparkles", "url": "/assistant/{id}",
-                  "intro": "Get rewrite suggestions for one of your job matches, then accept or reject each one."},
-    "optimize": {"label": "Resume Builder", "icon": "fa-file-pen", "url": "/optimize/{id}",
-                 "intro": "Build an ATS-friendly resume for one of your job matches, using the suggestions you accepted."},
-    "projects": {"label": "Project Recommendations", "icon": "fa-lightbulb", "url": "/projects/{id}",
-                 "intro": "Get portfolio project ideas that prove the skills a job asks for."},
-    "interview": {"label": "Mock Interview", "icon": "fa-comments", "url": "/interview/{id}",
-                  "intro": "Practise interview questions based on your resume and a job."},
+    "assistant": {"label": "Improve Resume", "icon": "fa-wand-magic-sparkles", "url": "/assistant/{id}",
+                  "intro": "Get rewrite suggestions for one of your job matches, then accept or reject each one.",
+                  "steps": [("Pick a job match", "The suggestions are aimed at that job's requirements."),
+                            ("Review each suggestion", "See the original line, the better version and why. Edit it if you like."),
+                            ("Accept or reject", "Your original resume is never changed. Use the accepted lines in the Resume Builder.")]},
+    "optimize": {"label": "Build Tailored Resume", "icon": "fa-file-pen", "url": "/optimize/{id}",
+                 "intro": "Build an ATS-friendly resume for one of your job matches, using the suggestions you accepted.",
+                 "steps": [("Pick a job match", "Accepted suggestions for that job are applied automatically."),
+                           ("Choose a template", "Classic, Modern, Technical or Fresher, all one column and ATS-friendly."),
+                           ("Download or save", "Get a PDF, or save it as a new resume version and re-check its score.")]},
+    "projects": {"label": "Project Ideas", "icon": "fa-lightbulb", "url": "/projects/{id}",
+                 "intro": "Get portfolio project ideas that prove the skills a job asks for.",
+                 "steps": [("Pick a job match", "Ideas target the skills that job needs and you have not shown yet."),
+                           ("Read the ideas", "Each idea lists the skills it proves, its features and how long it takes."),
+                           ("Build and add it", "Then use Update Resume with AI to add the finished project to your resume.")]},
+    "interview": {"label": "Job-Specific Questions", "icon": "fa-comments", "url": "/interview/{id}",
+                  "intro": "Practise interview questions written for one of your job matches. For a live interview with follow-ups, use Interview Practice.",
+                  "steps": [("Pick a job match", "Questions come from that job and your resume."),
+                            ("Answer by typing or voice", "Each answer is scored on relevance, correctness, clarity, completeness and examples."),
+                            ("Improve", "Read the feedback and a stronger sample answer, then try again.")]},
 }
 
 

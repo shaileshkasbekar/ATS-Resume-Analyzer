@@ -2,7 +2,9 @@
 Phase 3: resume version management and comparison.
 """
 
-from flask import Blueprint, flash, redirect, render_template, request, session
+import os
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, session
 
 from models import repository
 from models.repository import _query
@@ -108,6 +110,24 @@ def delete(version_id):
         flash("Version deleted. Past analyses that used it are kept.", "success")
 
     return redirect("/resumes")
+
+
+@versions.route("/resumes/<int:version_id>/file")
+@login_required
+def download(version_id):
+
+    version = repository.get_version(session["user_id"], version_id) if repository.has_table("resume_versions") else None
+
+    if not version:
+        abort(404)
+
+    path = os.path.abspath(version["file_path"]) if version.get("file_path") else ""
+
+    if not path or not os.path.isfile(path):
+        flash("The original file of this version is no longer stored on the server. Its text is still saved and can be analysed.", "warning")
+        return redirect("/resumes")
+
+    return send_file(path, as_attachment=True, download_name=version["file_name"])
 
 
 @versions.route("/resumes/compare")
