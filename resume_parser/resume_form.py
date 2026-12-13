@@ -505,3 +505,99 @@ def assist(kind, data, section="", index=0, use_ai=True):
         warnings.append("Fill in the parts in [square brackets].")
 
     return {"text": text, "warnings": warnings, "ai": ai, "error": ""}
+
+
+# =========================================
+# Voice input (fill the form by speaking)
+# =========================================
+
+# How speech recognition writes technical words -> how they are written on a resume
+SPOKEN_TERMS = [
+    (r"my\s?sql|my sequel|mysequel", "MySQL"),
+    (r"postgre\s?sql|postgres sql|post\s?gres(?:ql)?", "PostgreSQL"),
+    (r"mongo\s?db", "MongoDB"),
+    (r"c plus plus|c\+\+", "C++"),
+    (r"c sharp", "C#"),
+    (r"dot net", ".NET"),
+    (r"node\s?\.?\s?js", "Node.js"),
+    (r"react\s?\.?\s?js", "React"),
+    (r"next\s?\.?\s?js", "Next.js"),
+    (r"express\s?\.?\s?js", "Express.js"),
+    (r"vue\s?\.?\s?js", "Vue.js"),
+    (r"angular\s?\.?\s?js", "AngularJS"),
+    (r"java script", "JavaScript"),
+    (r"type script", "TypeScript"),
+    (r"git hub", "GitHub"),
+    (r"git lab", "GitLab"),
+    (r"fast api", "FastAPI"),
+    (r"tensor flow", "TensorFlow"),
+    (r"py\s?torch|pie torch", "PyTorch"),
+    (r"num\s?py", "NumPy"),
+    (r"(?:scikit|sci kit|sky kit|psychic)[\s-]?learn", "scikit-learn"),
+    (r"open\s?cv", "OpenCV"),
+    (r"power\s?b\s?i", "Power BI"),
+    (r"socket\s?\.?\s?io", "Socket.IO"),
+    (r"a w s", "AWS"),
+    (r"g c p", "GCP"),
+    (r"s q l", "SQL"),
+    (r"rest api's|rest apis", "REST APIs"),
+    (r"rest api", "REST API"),
+]
+
+# Only in a list of skills: a lone "node" means Node.js there
+SPOKEN_SKILL_TERMS = [(r"node", "Node.js")]
+
+FILLER = {"i", "know", "and", "also", "the", "a", "an", "some", "basic", "basics", "of", "in", "with", "my", "skills",
+          "skill", "are", "is", "have", "like", "languages", "language", "tools", "tool", "good", "at", "am", "learning",
+          "learned", "learnt", "little", "bit", "etc", "use", "using", "work", "worked", "can", "it", "too", "as", "well",
+          "frameworks", "framework", "databases", "database", "programming", "to", "for", "on", "so", "that", "um", "uh"}
+
+
+def normalize_spoken(text, skills=False):
+    """
+    Cleans a spoken answer: technical words spelled the resume way, and spoken
+    punctuation ("comma", "full stop", "next point") turned into real punctuation.
+    """
+
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+
+    for pattern, written in SPOKEN_TERMS + (SPOKEN_SKILL_TERMS if skills else []):
+        text = re.sub(r"(?<![\w.+#])(?:" + pattern + r")(?![\w+#])", written, text, flags=re.I)
+
+    text = re.sub(r"\s*\b(?:next point|new line|next line)\b\s*", "\n", text, flags=re.I)
+    text = re.sub(r"\s*\bcomma\b", ",", text, flags=re.I)
+    text = re.sub(r"\s*\b(?:full stop|period)\b", ".", text, flags=re.I)
+
+    return "\n".join(line.strip(" ,") for line in text.split("\n") if line.strip(" ,"))
+
+
+def spoken_skills(text):
+    """
+    Skills from a spoken list: {"skills": [...known skills...], "other": [...words we did not recognise...]}.
+    "Other" words are shown to the user to check, never added by themselves.
+    """
+
+    text = normalize_spoken(text, skills=True)
+    found = extract_skills(text)
+
+    # Keep the user's own spelling for skills our list knows under a shorter name (MySQL, not SQL)
+    for written in ("MySQL", "PostgreSQL", "Node.js", "GitHub", "C++", "C#", ".NET", "REST APIs", "REST API", "scikit-learn"):
+        if re.search(r"(?<![\w.+#])" + re.escape(written) + r"(?![\w+#])", text, re.I) and written not in found:
+            found.append(written)
+    if "MySQL" in found and "SQL" in found and not re.search(r"(?<![\w])SQL(?![\w])", re.sub("(?i)mysql|postgresql", "", text)):
+        found.remove("SQL")
+    if "GitHub" in found and "Git" in found and not re.search(r"(?<![\w])git(?![\w])", re.sub("(?i)github", "", text), re.I):
+        found.remove("Git")
+
+    rest = text
+    for skill in sorted(found, key=len, reverse=True):
+        rest = re.sub(r"(?<![\w.+#])" + re.escape(skill) + r"(?![\w+#])", " ", rest, flags=re.I)
+    rest = re.sub(r"(?i)\b(?:js)\b", " ", rest)
+
+    other = []
+    for chunk in re.split(r"[,;\n]|\.(?=\s|$)|\band\b", rest, flags=re.I):     # "Socket.IO" stays one word
+        words = [w for w in re.findall(r"[\w+#.-]+", chunk) if w.lower() not in FILLER and len(w) > 1]
+        if words:
+            other.append(" ".join(words)[:40])
+
+    return {"skills": found, "other": other[:6]}

@@ -123,6 +123,7 @@
 
         box.innerHTML = "";
         box.hidden = false;
+        box.setAttribute("data-state", result.error ? "error" : "ready");
 
         if (result.error) {
             box.appendChild(el("p", "small", result.error));
@@ -163,9 +164,14 @@
         box.appendChild(actions);
     }
 
-    document.querySelectorAll("[data-assist]").forEach(function (button) {
+    // One handler for all "Help me write this" buttons, including rows added later (voice mode)
 
-        button.addEventListener("click", function () {
+    form.addEventListener("click", function (event) {
+
+        var button = event.target.closest("[data-assist]");
+        if (!button || button.disabled) { return; }
+
+        (function () {
 
             var target = document.getElementById(button.getAttribute("data-target"));
             var box = document.querySelector("[data-assist-for='" + button.getAttribute("data-target") + "']");
@@ -192,7 +198,7 @@
                 button.disabled = false;
                 button.innerHTML = label;
             });
-        });
+        })();
     });
 
     // After Add / Remove, scroll back to that section and focus its newest row

@@ -18,7 +18,7 @@
 <section class="card" aria-labelledby="how-title">
     <div class="card-head"><h2 id="how-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> How it works</h2></div>
     <ol class="how-it-works">
-        <li><strong>Fill in the form</strong><span class="muted small">Contact details, education, skills, projects, experience. Short notes in your own words are enough.</span></li>
+        <li><strong>Fill in the form, or just speak</strong><span class="muted small">Type, or answer the questions out loud one by one. Short notes in your own words are enough.</span></li>
         <li><strong>Let the AI help with wording</strong><span class="muted small">It turns your notes into resume bullets and a summary. It never adds skills, numbers or results you did not give.</span></li>
         <li><strong>Download or save</strong><span class="muted small">PDF or Word, in 4 ATS-friendly designs. Save it as a version to match it with jobs.</span></li>
     </ol>
@@ -35,7 +35,11 @@
             <label for="title-new">Name this draft <span class="muted small">(only you see it)</span></label>
             <input class="input" id="title-new" name="title" maxlength="100" placeholder="e.g. Backend developer resume">
         </div>
-        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-pen" aria-hidden="true"></i> Start building</button>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-pen" aria-hidden="true"></i> Start building</button>
+            <button type="submit" name="voice" value="1" class="btn btn-ghost"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Start by speaking</button>
+        </div>
+        <p class="field-hint" style="margin-top: 8px;">By speaking: answer one question at a time, no typing needed (Chrome or Edge).</p>
     </form>
 
     <form method="POST" action="/builder/new" class="card">

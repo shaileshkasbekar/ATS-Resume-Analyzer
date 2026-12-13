@@ -70,6 +70,33 @@
     <!-- Pressing Enter in a field saves (and never triggers a Remove button) -->
     <button type="submit" name="action" value="save" class="sr-only" tabindex="-1" aria-hidden="true">Save</button>
 
+    <!-- Voice mode: answer questions by speaking (static/js/builder_voice.js) -->
+    <section class="card voice-card{{ ' voice-invite' if voice }}" id="voice-panel" aria-labelledby="voice-title"
+             data-voice-url="/builder/{{ draft.draft_id }}/voice" data-max-entries="{{ limits.entries }}"{% if voice %} data-voice-invite{% endif %}>
+        <div class="card-head"><h2 id="voice-title" style="font-size: 16px;"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Fill it by voice</h2></div>
+        <p class="muted small voice-intro">Prefer talking to typing? I will ask one question at a time and write your answers into the form.
+            Say <strong>skip</strong>, <strong>back</strong>, <strong>repeat</strong> or <strong>stop</strong> at any time. You can still type in any box.</p>
+        <p class="field-hint" data-voice-unsupported hidden><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Voice input works in Chrome and Edge. In this browser, please type your answers.</p>
+        <div class="actions" data-voice-start-row style="margin-top: 10px;">
+            <button type="button" class="btn btn-primary" data-voice-start><i class="fa-solid fa-microphone" aria-hidden="true"></i> Start speaking</button>
+            <label class="checkbox small"><input type="checkbox" data-voice-read checked> Read the questions aloud</label>
+        </div>
+        <div class="voice-live" data-voice-live hidden>
+            <p class="section-label" data-voice-step></p>
+            <p class="voice-question" data-voice-question aria-live="polite"></p>
+            <p class="voice-heard" data-voice-heard aria-live="polite"></p>
+            <p class="voice-state small"><span class="voice-dot" aria-hidden="true"></span> <span data-voice-state></span></p>
+            <div class="actions">
+                <button type="button" class="btn btn-primary btn-sm" data-voice-cmd="done" hidden><i class="fa-solid fa-check" aria-hidden="true"></i> I'm done</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-voice-cmd="skip">Skip</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-voice-cmd="back">Back</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-voice-cmd="repeat">Repeat</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-voice-cmd="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop</button>
+            </div>
+        </div>
+        <p class="field-hint voice-privacy" style="margin-top: 8px;">Your browser turns your speech into text (Chrome uses Google's speech service for this). We only receive the text, never audio.</p>
+    </section>
+
     <!-- 1. Contact -->
     <section class="card" id="contact" aria-labelledby="s-contact">
         <div class="form-step" id="s-contact"><span class="num">1</span> About you</div>
@@ -259,4 +286,5 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/builder.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/builder_voice.js') }}" defer></script>
 {% endblock %}

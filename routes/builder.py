@@ -22,7 +22,8 @@ from resume_parser.ai_validation import clean_text
 from resume_parser.ats_lab import analyze_file
 from resume_parser.resume_builder import TEMPLATES
 from resume_parser.resume_form import (ENTRY_FIELDS, MAX_ENTRIES, MAX_SKILL_ROWS, assist, checklist, clean_data,
-                                       empty_draft, form_to_doc, form_to_text, parse_form, text_to_form)
+                                       empty_draft, form_to_doc, form_to_text, normalize_spoken, parse_form, spoken_skills,
+                                       text_to_form)
 from security import login_required, rate_limit, rate_limited
 
 builder = Blueprint("builder", __name__)
@@ -121,7 +122,7 @@ def new():
     draft_id = repository.create_draft(user_id, title or f"My resume {date.today():%d %b %Y}", data,
                                        _template(request.form.get("template")))
 
-    return redirect(f"/builder/{draft_id}")
+    return redirect(f"/builder/{draft_id}" + ("?voice=1" if request.form.get("voice") == "1" else ""))
 
 
 @builder.route("/builder/<int:draft_id>/delete", methods=["POST"])
@@ -148,7 +149,7 @@ def _form_view(draft, data):
         view["skills"] = [{"label": "", "items": ""}]
 
     for section, fields in ENTRY_FIELDS.items():
-        if not view[section] and section != "certifications":
+        if not view[section]:
             view[section] = [{field: "" for field in fields}]
 
     return view
@@ -209,7 +210,8 @@ def edit(draft_id):
 
     return render_template("builder_edit.html", draft=draft, data=_form_view(draft, data),
                            doc=form_to_doc(data, draft["template"]), check=checklist(data), templates=TEMPLATES,
-                           limits={"entries": MAX_ENTRIES, "skills": MAX_SKILL_ROWS}, anchor="")
+                           limits={"entries": MAX_ENTRIES, "skills": MAX_SKILL_ROWS}, anchor="",
+                           voice=request.args.get("voice") == "1")
 
 
 @builder.route("/builder/<int:draft_id>/autosave", methods=["POST"])
@@ -253,6 +255,27 @@ def ai_assist(draft_id):
                     int(index) if index.isdigit() else -1)
 
     return jsonify(result)
+
+
+@builder.route("/builder/<int:draft_id>/voice", methods=["POST"])
+@login_required
+def voice(draft_id):
+    """
+    Cleans one spoken answer for the voice mode: technical words spelled the resume way
+    ("my sql" -> MySQL), spoken punctuation, and for a skills answer the skills we recognise.
+    """
+
+    if rate_limited("builder_voice", 300, 600):
+        return jsonify({"error": "Too many requests. Please wait a moment."}), 429
+
+    _draft(draft_id)
+
+    text = (request.form.get("text") or "")[:3000]
+
+    if request.form.get("kind") == "skills":
+        return jsonify(spoken_skills(text))
+
+    return jsonify({"text": normalize_spoken(text)})
 
 
 # =========================================

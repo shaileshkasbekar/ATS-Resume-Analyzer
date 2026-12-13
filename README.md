@@ -36,6 +36,11 @@ It combines a **rule-based scoring engine** (skill matching, weights, technology
 ### 🧱 Resume Builder (`/builder`)
 - Create a resume **from scratch** with a guided form (contact, education, skills, projects, experience,
   certificates, achievements, summary), or start from any saved version to edit it
+- **Fill it by voice**: the page asks one question at a time (on screen and read aloud) and writes each spoken answer
+  into the right field: contact details, education, skills, projects, experience, certificates, achievements, summary.
+  Spoken commands: "skip", "back", "repeat", "stop", and "done" for long answers. Technical words are spelled the
+  resume way ("my sql" -> MySQL, "C plus plus" -> C++); words it does not recognise are asked about, never added
+  silently. Uses the browser's speech recognition (Chrome / Edge); the server only receives text
 - **Live preview** while you type; drafts are saved automatically (table `resume_drafts`, `database/upgrade_v9.sql`)
 - **AI writing help**: turns your own notes into bullet points and writes a summary from your own resume. The same
   checks as Update with AI apply: invented numbers become [add real number], claims and tools you did not mention are

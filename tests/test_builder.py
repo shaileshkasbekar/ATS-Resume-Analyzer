@@ -346,3 +346,44 @@ def test_builder_is_in_the_sidebar_and_guide(client, test_db):
     from navigation import active_url
     assert active_url("/builder/12") == "/builder"
     assert b"Resume Builder" in client.get("/tools").data
+
+
+# ---------------- Voice mode ----------------
+
+def test_spoken_answers_are_written_the_resume_way():
+    from resume_parser.resume_form import normalize_spoken, spoken_skills
+
+    assert normalize_spoken("built a chat app with flask and socket io next point stored data in my sql full stop") == \
+        "built a chat app with flask and Socket.IO\nstored data in MySQL."
+    assert normalize_spoken("I used c plus plus comma java script and node js") == "I used C++, JavaScript and Node.js"
+    assert normalize_spoken("each node of the tree") == "each node of the tree"           # "node" alone only in skill lists
+
+    assert spoken_skills("python java and my sql and flask") == {"skills": ["Python", "Java", "Flask", "MySQL"], "other": []}
+    assert set(spoken_skills("I know react js, node and git hub")["skills"]) == {"React", "Node.js", "GitHub"}
+    assert spoken_skills("C plus plus and pandas")["skills"] == ["C++", "Pandas"]
+    # Words we do not recognise are returned for the user to confirm, never added silently
+    assert spoken_skills("um I am good at python and blender and tally prime") == {"skills": ["Python"], "other": ["blender", "tally prime"]}
+    assert spoken_skills("flask socket io")["other"] == ["Socket.IO"]
+
+
+def test_voice_route_and_page(client, test_db):
+    owner = _new_user(test_db, "voice-owner@test.com")
+    other = _new_user(test_db, "voice-other@test.com")
+    login(client, owner)
+
+    start = client.post("/builder/new", data={"source": "blank", "title": "Spoken draft", "voice": "1"})
+    assert start.status_code == 302 and start.headers["Location"].endswith("?voice=1")
+    draft_id = one(test_db, "SELECT draft_id FROM resume_drafts WHERE title = 'Spoken draft'")["draft_id"]
+
+    page = client.get(f"/builder/{draft_id}?voice=1").get_data(as_text=True)
+    assert 'id="voice-panel"' in page and "data-voice-invite" in page and "builder_voice.js" in page
+    assert 'name="certifications-0-name"' in page                # every section has a row voice can fill
+    assert "Start by speaking" in client.get("/builder").get_data(as_text=True)
+
+    skills = client.post(f"/builder/{draft_id}/voice", data={"kind": "skills", "text": "python and my sql"}).get_json()
+    assert skills == {"skills": ["Python", "MySQL"], "other": []}
+    text = client.post(f"/builder/{draft_id}/voice", data={"text": "used git hub next point wrote tests"}).get_json()
+    assert text == {"text": "used GitHub\nwrote tests"}
+
+    login(client, other)
+    assert client.post(f"/builder/{draft_id}/voice", data={"text": "x"}).status_code == 404
