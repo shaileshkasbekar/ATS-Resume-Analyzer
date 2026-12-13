@@ -94,6 +94,37 @@ def _split_skills(text):
     return [s.strip(" .-") for s in re.split(r"[,;\n]|\band\b", text or "") if s.strip(" .-")]
 
 
+def check_written_text(text, allowed_text, allowed_skills=None):
+    """
+    Honesty checks for any resume text written by the AI from the user's own facts
+    (used by Update with AI and by the Resume Builder). Returns (text, warnings):
+    - numbers the user did not give become [add real number],
+    - claim words the user did not use ("deployed", "led", "scalable", ...) are flagged,
+    - technologies the user never mentioned are flagged.
+    """
+
+    if allowed_skills is None:
+        allowed_skills = _skill_names(allowed_text)
+
+    warnings = []
+
+    text, needs_number = remove_invented_numbers(text, allowed_text)
+    if needs_number:
+        warnings.append(f"Replace {METRIC_PLACEHOLDER} with a real number, or remove it.")
+
+    allowed_lower = allowed_text.lower()
+    claims = [w for w in CLAIM_WORDS
+              if re.search(r"\b" + re.escape(w) + r"\b", text.lower()) and not re.search(r"\b" + re.escape(w) + r"\b", allowed_lower)]
+    if claims:
+        warnings.append("Uses \"" + "\", \"".join(claims) + "\", which you did not say. Keep it only if it is true.")
+
+    invented = sorted({s for s in extract_skills(text) if s.lower() not in allowed_skills}, key=str.lower)
+    if invented:
+        warnings.append("Mentions " + ", ".join(invented) + ", which you did not mention. Keep it only if it is true.")
+
+    return text, warnings
+
+
 def validate_changes(raw_changes, resume_text, message):
     """
     Keeps only safe, useful changes. Returns (changes, notes).
@@ -147,19 +178,7 @@ def validate_changes(raw_changes, resume_text, message):
             text = ", ".join(kept)
 
         else:
-            text, needs_number = remove_invented_numbers(text, allowed_text)
-            if needs_number:
-                warnings.append(f"Replace {METRIC_PLACEHOLDER} with a real number, or remove it.")
-
-            allowed_lower = allowed_text.lower()
-            claims = [w for w in CLAIM_WORDS
-                      if re.search(r"\b" + re.escape(w) + r"\b", text.lower()) and not re.search(r"\b" + re.escape(w) + r"\b", allowed_lower)]
-            if claims:
-                warnings.append("Uses \"" + "\", \"".join(claims) + "\", which you did not say. Keep it only if it is true.")
-
-            invented = sorted(_skill_names(text) - allowed_skills)
-            if invented:
-                warnings.append("Mentions " + ", ".join(invented) + ", which you did not mention. Keep it only if it is true.")
+            text, warnings = check_written_text(text, allowed_text, allowed_skills)
 
         if "[" in text and "]" in text and not any("[" in w for w in warnings):
             warnings.append("Fill in the parts in [square brackets].")

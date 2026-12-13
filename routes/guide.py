@@ -51,7 +51,7 @@ def journey_steps(facts):
     """
 
     steps = [
-        ("Save your resume", "Upload it once; every tool can reuse it.", "/resumes",
+        ("Save your resume", "Upload it once, or build one from scratch; every tool can reuse it.", "/resumes",
          facts["versions"] > 0 or facts["resumes"] > 0),
         ("Check its quality", "Fix sections, contact details and writing.", "/general-analyzer", facts["quality"] > 0),
         ("Match it to a job", "See which requirements you meet and which are missing.", "/job-match", facts["matches"] > 0),

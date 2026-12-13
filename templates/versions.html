@@ -38,7 +38,13 @@
                             <div class="row-actions">
                                 <a href="/job-match?version={{ v.version_id }}" class="btn btn-ghost btn-sm" title="Match this version to a job">Analyze</a>
                                 <a href="/resumes/update?source=v:{{ v.version_id }}" class="btn btn-ghost btn-sm" title="Add new skills, projects or certificates with AI">Update</a>
-                                <a href="/resumes/{{ v.version_id }}/file" class="btn btn-ghost btn-sm" aria-label="Download {{ v.label }}" title="Download"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
+                                <a href="/resumes/{{ v.version_id }}/file" class="btn btn-ghost btn-sm" aria-label="Download {{ v.label }} (original file)" title="Download the file"><i class="fa-solid fa-download" aria-hidden="true"></i></a>
+                                <a href="/resumes/{{ v.version_id }}/file.docx" class="btn btn-ghost btn-sm" aria-label="Download {{ v.label }} as Word" title="Download as Word (ATS-friendly layout)"><i class="fa-solid fa-file-word" aria-hidden="true"></i></a>
+                                <form method="POST" action="/builder/new" style="display: inline;">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="source" value="v:{{ v.version_id }}">
+                                    <button type="submit" class="btn btn-ghost btn-sm" aria-label="Edit {{ v.label }} in the Resume Builder" title="Edit in the Resume Builder"><i class="fa-solid fa-hammer" aria-hidden="true"></i></button>
+                                </form>
                                 <form method="POST" action="/resumes/{{ v.version_id }}/delete">
                                     {{ csrf_field() }}
                                     <button type="submit" class="btn btn-danger btn-sm" aria-label="Delete" data-confirm="Delete this version? Past analyses are kept.">
@@ -76,7 +82,8 @@
         <div class="empty-state">
             <i class="fa-regular fa-folder-open"></i>
             <h3>No versions yet</h3>
-            <p>Upload your current resume as your first version.</p>
+            <p>Upload your current resume as your first version. No resume yet? Build one step by step.</p>
+            <a href="/builder" class="btn btn-ghost btn-sm"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Build a resume</a>
         </div>
         {% endif %}
 

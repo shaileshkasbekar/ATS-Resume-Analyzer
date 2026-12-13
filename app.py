@@ -28,6 +28,7 @@ from routes.github import github
 from routes.discover import discover
 from routes.guide import guide
 from routes.resume_update import resume_update
+from routes.builder import builder
 from navigation import STAGES as NAV_STAGES, active_url as nav_active_url
 
 
@@ -51,7 +52,7 @@ init_security(app)
 
 for blueprint in (auth, upload, dashboard, history, general_analyzer, job_match,
                   assistant, reports, versions, jobs, career, workspace,
-                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update):
+                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update, builder):
     app.register_blueprint(blueprint)
 
 

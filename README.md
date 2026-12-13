@@ -33,6 +33,17 @@ It combines a **rule-based scoring engine** (skill matching, weights, technology
 - **All Tools Guide** (`/tools`): what each tool does, what you need first, and which tools are not ready for you yet
 - Every page that needs something first explains how the tool works and links to the step that comes before it
 
+### 🧱 Resume Builder (`/builder`)
+- Create a resume **from scratch** with a guided form (contact, education, skills, projects, experience,
+  certificates, achievements, summary), or start from any saved version to edit it
+- **Live preview** while you type; drafts are saved automatically (table `resume_drafts`, `database/upgrade_v9.sql`)
+- **AI writing help**: turns your own notes into bullet points and writes a summary from your own resume. The same
+  checks as Update with AI apply: invented numbers become [add real number], claims and tools you did not mention are
+  flagged, and nothing is used until you click "Use this". Without AI, your notes are tidied into bullets instead
+- The 4 ATS-friendly designs, **PDF and Word (.docx)** downloads (`docx_export.py`, no extra library)
+- "Save to My Resumes" creates a normal resume version, then runs the ATS File Check on the new PDF
+- Every saved version can also be downloaded as Word, and opened in the builder
+
 ### ✏️ Update Resume with AI (`/resumes/update`)
 - Tell the AI what is new in your own words (typed or spoken): a skill, project, internship, certificate, or what to improve
 - It suggests resume lines in the right section; you edit, untick or approve each one, then save a **new version** (clean PDF)
@@ -168,9 +179,11 @@ ATS_Resume_Analyzer/
 ├── config.py                 # Settings loaded from .env
 ├── security.py               # CSRF, rate limiting, session settings, login_required
 ├── pdf_export.py             # HTML -> PDF (PyMuPDF) for reports and resumes
+├── docx_export.py            # Resume -> Word (.docx) with zipfile only
+├── navigation.py             # One list of all tools, grouped by the job-search journey
 ├── database/
 │   ├── schema.sql            # Tables + default roles and skills
-│   ├── upgrade_v3.sql … v8   # Non-destructive upgrades (only add tables/columns)
+│   ├── upgrade_v3.sql … v9   # Non-destructive upgrades (only add tables/columns)
 │   └── run_sql.py            # Runs a .sql file using the .env settings
 ├── models/
 │   ├── database.py           # MySQL connection
@@ -186,6 +199,8 @@ ATS_Resume_Analyzer/
 │   ├── ai_validation.py      # Validation of AI output (quotes, scores, lists)
 │   ├── improvement.py        # Resume improvement assistant
 │   ├── resume_builder.py     # Optimized resume + templates
+│   ├── resume_form.py        # Resume Builder: form data, import, checklist, AI writing help
+│   ├── resume_updater.py     # Update Resume with AI + shared honesty checks
 │   ├── version_compare.py    # Resume version comparison
 │   ├── multi_job.py          # One resume vs several jobs
 │   ├── career.py             # Roadmap, project ideas, mock interview
@@ -231,7 +246,10 @@ ATS_Resume_Analyzer/
    venv\Scripts\python.exe database\run_sql.py database\upgrade_v5.sql
    venv\Scripts\python.exe database\run_sql.py database\upgrade_v6.sql
    venv\Scripts\python.exe database\run_sql.py database\upgrade_v7.sql
+   venv\Scripts\python.exe database\run_sql.py database\upgrade_v8.sql
+   venv\Scripts\python.exe database\run_sql.py database\upgrade_v9.sql
    ```
+   (Online, `database/setup.py` applies any missing upgrade automatically on start.)
 
 4. **Run**
    ```

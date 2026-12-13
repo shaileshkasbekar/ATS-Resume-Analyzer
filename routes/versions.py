@@ -4,10 +4,14 @@ Phase 3: resume version management and comparison.
 
 import os
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, session
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, send_file, session
+from werkzeug.utils import secure_filename
 
+from docx_export import DOCX_MIME, doc_to_docx
 from models import repository
 from models.repository import _query
+from resume_parser.resume_builder import build_resume
+from resume_parser.resume_form import clean_data, form_to_doc
 from resume_parser.scoring_config import SCORING_VERSION
 from resume_parser.version_compare import compare_versions
 from routes.job_match import save_resume_upload
@@ -128,6 +132,36 @@ def download(version_id):
         return redirect("/resumes")
 
     return send_file(path, as_attachment=True, download_name=version["file_name"])
+
+
+@versions.route("/resumes/<int:version_id>/file.docx")
+@login_required
+def download_docx(version_id):
+    """
+    Any saved version as a Word file, in the same ATS-friendly layout as the PDFs we make.
+    A version made in the Resume Builder uses its form (bold job and project lines);
+    an uploaded version is rebuilt from its saved text.
+    """
+
+    version = repository.get_version(session["user_id"], version_id) if repository.has_table("resume_versions") else None
+
+    if not version:
+        abort(404)
+
+    draft = repository.draft_for_version(session["user_id"], version_id) if repository.has_table("resume_drafts") else None
+
+    if draft:
+        doc = form_to_doc(clean_data(draft["data"]), draft.get("template") or "classic")
+    elif (version.get("resume_text") or "").strip():
+        doc = build_resume(version["resume_text"], [], "classic")
+    else:
+        flash("This version has no readable text, so it cannot be turned into a Word file.", "warning")
+        return redirect("/resumes")
+
+    name = os.path.splitext(version["file_name"] or "resume")[0] + ".docx"
+
+    return Response(doc_to_docx(doc), mimetype=DOCX_MIME,
+                    headers={"Content-Disposition": f'attachment; filename="{secure_filename(name) or "resume.docx"}"'})
 
 
 @versions.route("/resumes/compare")

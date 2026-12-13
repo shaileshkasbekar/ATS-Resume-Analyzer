@@ -1,0 +1,14 @@
+<div class="meter-track" role="img" aria-label="{{ check.done }} of {{ check.total }} parts done" style="margin-bottom: 10px;">
+    <div class="meter-fill good" style="width: {{ (check.done / check.total * 100)|round|int }}%"></div>
+</div>
+<ul class="list check-list">
+    {% for item in check["items"] %}
+    <li>
+        <i class="fa-solid {{ 'fa-circle-check' if item.done else 'fa-circle' }}" aria-hidden="true"{% if not item.done %} style="color: var(--border-strong, #b7bdd3);"{% endif %}></i>
+        <span><strong>{{ item.label }}</strong>{% if not item.done %}<br><span class="muted small">{{ item.hint }}</span>{% endif %}<span class="sr-only">{{ ' (done)' if item.done else ' (to do)' }}</span></span>
+    </li>
+    {% endfor %}
+</ul>
+{% for w in check.warnings %}
+<p class="field-hint" style="margin-top: 8px;"><i class="fa-solid fa-triangle-exclamation" style="color: var(--ok);" aria-hidden="true"></i> {{ w }}</p>
+{% endfor %}

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}{{ draft.title }} · Resume Builder{% endblock %}
+
+{% macro text(name, label, value, placeholder="", maxlength=100, type="text", hint="", autocomplete="", span=false) -%}
+<div class="field{{ ' span-2' if span }}">
+    <label for="{{ name }}">{{ label }}</label>
+    <input class="input" type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value }}" maxlength="{{ maxlength }}"
+           placeholder="{{ placeholder }}"{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}>
+    {% if hint %}<span class="field-hint">{{ hint }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro notes(section, i, value, label, placeholder) -%}
+{% set id = section ~ "-" ~ i ~ "-bullets" %}
+<div class="field span-2">
+    <label for="{{ id }}">{{ label }}</label>
+    <textarea class="input" id="{{ id }}" name="{{ id }}" rows="4" maxlength="2400" placeholder="{{ placeholder }}">{{ value }}</textarea>
+    <span class="field-hint" data-dictate-status="{{ id }}">One point per line. Rough notes in your own words are fine; the AI can polish them.</span>
+    <div class="actions" style="margin-top: 8px;">
+        <button type="button" class="btn btn-ghost btn-sm" data-assist="bullets" data-section="{{ section }}" data-index="{{ i }}" data-target="{{ id }}">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Help me write this
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" data-dictate="{{ id }}" hidden><i class="fa-solid fa-microphone" aria-hidden="true"></i> Speak</button>
+    </div>
+    <div class="assist-box" data-assist-for="{{ id }}" hidden aria-live="polite"></div>
+</div>
+{%- endmacro %}
+
+{% macro entry_head(section, i, label) -%}
+<div class="entry-head">
+    <strong>{{ label }} {{ i + 1 }}</strong>
+    <button type="submit" name="action" value="remove:{{ section }}:{{ i }}" class="btn btn-ghost btn-sm" formnovalidate aria-label="Remove {{ label|lower }} {{ i + 1 }}">
+        <i class="fa-solid fa-trash" aria-hidden="true"></i> Remove
+    </button>
+</div>
+{%- endmacro %}
+
+{% macro add_button(section, label, count) -%}
+{% if count < limits.entries %}
+<button type="submit" name="action" value="add:{{ section }}" class="btn btn-ghost btn-sm" formnovalidate>
+    <i class="fa-solid fa-plus" aria-hidden="true"></i> Add {{ label }}
+</button>
+{% else %}
+<p class="field-hint">You reached the maximum of {{ limits.entries }}. Keep the strongest ones.</p>
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow"><a href="/builder">Resume builder</a> · draft</span>
+        <h1>{{ draft.title }}</h1>
+        <p>Fill in each step; the preview updates as you type and your draft is saved automatically.
+           Only what you write goes on the resume.</p>
+    </div>
+    <div class="actions">
+        <span id="save-status" class="muted small" aria-live="polite"><i class="fa-solid fa-cloud" aria-hidden="true"></i> Saved</span>
+        <a href="/builder/{{ draft.draft_id }}/export.pdf" class="btn btn-ghost" data-builder-download><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
+        <a href="/builder/{{ draft.draft_id }}/export.docx" class="btn btn-ghost" data-builder-download><i class="fa-solid fa-file-word" aria-hidden="true"></i> Word</a>
+    </div>
+</div>
+
+<div class="builder-layout">
+
+<form method="POST" action="/builder/{{ draft.draft_id }}" id="builder-form" class="stack" data-autosave="/builder/{{ draft.draft_id }}/autosave"
+      data-assist-url="/builder/{{ draft.draft_id }}/assist" novalidate>
+    {{ csrf_field() }}
+    <!-- Pressing Enter in a field saves (and never triggers a Remove button) -->
+    <button type="submit" name="action" value="save" class="sr-only" tabindex="-1" aria-hidden="true">Save</button>
+
+    <!-- 1. Contact -->
+    <section class="card" id="contact" aria-labelledby="s-contact">
+        <div class="form-step" id="s-contact"><span class="num">1</span> About you</div>
+        <div class="grid grid-2">
+            {{ text("name", "Full name", data.name, "Riya Patil", 80, autocomplete="name") }}
+            {{ text("headline", "Headline (optional)", data.headline, "B.Tech Computer Science student", 120, hint="One line under your name: what you are or the role you want.") }}
+            {{ text("email", "Email", data.email, "riya@example.com", 120, type="email", autocomplete="email") }}
+            {{ text("phone", "Phone", data.phone, "+91 98765 43210", 30, type="tel", autocomplete="tel") }}
+            {{ text("location", "City (optional)", data.location, "Pune, Maharashtra", 80) }}
+            {{ text("linkedin", "LinkedIn (optional)", data.linkedin, "linkedin.com/in/your-name", 200) }}
+            {{ text("github", "GitHub (optional)", data.github, "github.com/your-name", 200) }}
+            {{ text("portfolio", "Portfolio or website (optional)", data.portfolio, "your-site.dev", 200) }}
+            {{ text("title", "Draft name (only you see it)", draft.title, "Backend developer resume", 100, span=true) }}
+        </div>
+    </section>
+
+    <!-- 2. Education -->
+    <section class="card" id="education" aria-labelledby="s-education">
+        <div class="form-step" id="s-education"><span class="num">2</span> Education</div>
+        {% for e in data.education %}
+        <fieldset class="entry-card">
+            <legend class="sr-only">Education {{ loop.index }}</legend>
+            {{ entry_head("education", loop.index0, "Education") }}
+            <div class="grid grid-2">
+                {{ text("education-%d-degree"|format(loop.index0), "Degree or class", e.degree, "B.Tech in Computer Science", 150) }}
+                {{ text("education-%d-school"|format(loop.index0), "College or school", e.school, "SGGSIE&T", 150) }}
+                {{ text("education-%d-location"|format(loop.index0), "City (optional)", e.location, "Nanded", 80) }}
+                {{ text("education-%d-score"|format(loop.index0), "CGPA or % (optional)", e.score, "CGPA 8.1", 60) }}
+                {{ text("education-%d-start"|format(loop.index0), "From", e.start, "2023", 30) }}
+                {{ text("education-%d-end"|format(loop.index0), "To (or expected)", e.end, "2027 (expected)", 30) }}
+                {{ text("education-%d-details"|format(loop.index0), "Relevant courses (optional)", e.details, "Data Structures, DBMS, Operating Systems", 300, span=true) }}
+            </div>
+        </fieldset>
+        {% endfor %}
+        {{ add_button("education", "education", data.education|length) }}
+    </section>
+
+    <!-- 3. Skills -->
+    <section class="card" id="skills" aria-labelledby="s-skills">
+        <div class="form-step" id="s-skills"><span class="num">3</span> Skills</div>
+        <p class="field-hint" style="margin-bottom: 10px;">Only skills you can talk about in an interview. Separate them with commas; a group name is optional.</p>
+        {% for row in data.skills %}
+        <div class="grid grid-2 skill-row">
+            {{ text("skills-%d-label"|format(loop.index0), "Group (optional)", row.label, "Languages", 40) }}
+            {{ text("skills-%d-items"|format(loop.index0), "Skills", row["items"], "Python, Java, SQL", 300) }}
+        </div>
+        {% endfor %}
+        {% if data.skills|length < limits.skills %}
+        <button type="submit" name="action" value="add:skills" class="btn btn-ghost btn-sm" formnovalidate><i class="fa-solid fa-plus" aria-hidden="true"></i> Add a skill group</button>
+        {% endif %}
+    </section>
+
+    <!-- 4. Projects -->
+    <section class="card" id="projects" aria-labelledby="s-projects">
+        <div class="form-step" id="s-projects"><span class="num">4</span> Projects</div>
+        <p class="field-hint" style="margin-bottom: 10px;">For students, projects are the best proof of skills. Say what you built, with which tools, and what it does.</p>
+        {% for p in data.projects %}
+        <fieldset class="entry-card">
+            <legend class="sr-only">Project {{ loop.index }}</legend>
+            {{ entry_head("projects", loop.index0, "Project") }}
+            <div class="grid grid-2">
+                {{ text("projects-%d-title"|format(loop.index0), "Project name", p.title, "Chat App", 120) }}
+                {{ text("projects-%d-tech"|format(loop.index0), "Tools used", p.tech, "Flask, Socket.IO, MySQL", 200) }}
+                {{ text("projects-%d-start"|format(loop.index0), "From (optional)", p.start, "Jan 2026", 30) }}
+                {{ text("projects-%d-end"|format(loop.index0), "To (optional)", p.end, "Mar 2026", 30) }}
+                {{ text("projects-%d-link"|format(loop.index0), "Link (optional)", p.link, "github.com/your-name/chat-app", 200, span=true) }}
+                {{ notes("projects", loop.index0, p.bullets, "What did you build and do?", "made a chat app for my class with flask and socket.io\nadded login and saved messages in mysql") }}
+            </div>
+        </fieldset>
+        {% endfor %}
+        {{ add_button("projects", "a project", data.projects|length) }}
+    </section>
+
+    <!-- 5. Experience -->
+    <section class="card" id="experience" aria-labelledby="s-experience">
+        <div class="form-step" id="s-experience"><span class="num">5</span> Experience and internships</div>
+        <p class="field-hint" style="margin-bottom: 10px;">Internships, jobs, freelance or volunteer work. No experience yet? Leave this empty; it is left out of the resume.</p>
+        {% for e in data.experience %}
+        <fieldset class="entry-card">
+            <legend class="sr-only">Experience {{ loop.index }}</legend>
+            {{ entry_head("experience", loop.index0, "Experience") }}
+            <div class="grid grid-2">
+                {{ text("experience-%d-title"|format(loop.index0), "Role", e.title, "Backend Intern", 100) }}
+                {{ text("experience-%d-org"|format(loop.index0), "Company or organisation", e.org, "Acme Pvt Ltd", 120) }}
+                {{ text("experience-%d-location"|format(loop.index0), "City (optional)", e.location, "Pune / Remote", 80) }}
+                <div></div>
+                {{ text("experience-%d-start"|format(loop.index0), "From", e.start, "Jun 2025", 30) }}
+                {{ text("experience-%d-end"|format(loop.index0), "To", e.end, "Aug 2025", 30) }}
+                {{ notes("experience", loop.index0, e.bullets, "What did you do there?", "wrote REST APIs in flask for the orders page\nfixed bugs and wrote unit tests") }}
+            </div>
+        </fieldset>
+        {% endfor %}
+        {{ add_button("experience", "experience", data.experience|length) }}
+    </section>
+
+    <!-- 6. Certifications and achievements -->
+    <section class="card" id="certifications" aria-labelledby="s-certifications">
+        <div class="form-step" id="s-certifications"><span class="num">6</span> Certificates and achievements <span class="muted small">(optional)</span></div>
+        {% for c in data.certifications %}
+        <fieldset class="entry-card">
+            <legend class="sr-only">Certificate {{ loop.index }}</legend>
+            {{ entry_head("certifications", loop.index0, "Certificate") }}
+            <div class="grid grid-2">
+                {{ text("certifications-%d-name"|format(loop.index0), "Certificate", c.name, "AWS Certified Cloud Practitioner", 150) }}
+                {{ text("certifications-%d-issuer"|format(loop.index0), "Issued by", c.issuer, "Amazon Web Services", 120) }}
+                {{ text("certifications-%d-date"|format(loop.index0), "Date", c.date, "Nov 2026", 30) }}
+                {{ text("certifications-%d-link"|format(loop.index0), "Link (optional)", c.link, "credly.com/...", 200) }}
+            </div>
+        </fieldset>
+        {% endfor %}
+        {{ add_button("certifications", "a certificate", data.certifications|length) }}
+
+        <div class="field" id="achievements" style="margin-top: 14px;">
+            <label for="achievements-text">Achievements, awards, positions <span class="muted small">(one per line)</span></label>
+            <textarea class="input" id="achievements-text" name="achievements" rows="3" maxlength="1500"
+                      placeholder="2nd place, college hackathon 2025&#10;Technical head, Coding Club">{{ data.achievements }}</textarea>
+        </div>
+    </section>
+
+    <!-- 7. Summary -->
+    <section class="card" id="summary-step" aria-labelledby="s-summary">
+        <div class="form-step" id="s-summary"><span class="num">7</span> Summary <span class="muted small">(write it last)</span></div>
+        <div class="field">
+            <label for="summary">Two or three lines about you</label>
+            <textarea class="input" id="summary" name="summary" rows="3" maxlength="1000"
+                      placeholder="Computer Science student who builds web apps with Python and Flask...">{{ data.summary }}</textarea>
+            <span class="field-hint">The AI can write it from what you filled in above; nothing else is added.</span>
+            <div class="actions" style="margin-top: 8px;">
+                <button type="button" class="btn btn-ghost btn-sm" data-assist="summary" data-target="summary">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Write it from my resume
+                </button>
+            </div>
+            <div class="assist-box" data-assist-for="summary" hidden aria-live="polite"></div>
+        </div>
+    </section>
+
+    <div class="actions">
+        <button type="submit" name="action" value="save" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save draft</button>
+        <a href="/builder" class="btn btn-ghost">Back to my drafts</a>
+    </div>
+
+</form>
+
+<aside class="builder-side" aria-label="Preview and save">
+
+    <section aria-label="Live preview">
+        <div class="preview-bar">
+            <p class="section-label" style="margin: 0;">Live preview</p>
+            <div class="template-picker" role="radiogroup" aria-label="Resume design">
+                {% for key, t in templates.items() %}
+                <label class="template-chip {% if key == draft.template %}active{% endif %}" title="{{ t.description }}">
+                    <input type="radio" name="template" value="{{ key }}" form="builder-form" class="sr-only" {% if key == draft.template %}checked{% endif %}>
+                    {{ t.label }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="paper builder-paper" id="builder-preview">{% include "builder_preview.html" %}</div>
+        <p class="field-hint" style="margin-top: 6px;">Every design is one column with standard headings, so ATS software can read it.</p>
+    </section>
+
+    <div class="card">
+        <div class="card-head"><h2 style="font-size: 16px;"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Your progress</h2></div>
+        <div id="builder-checklist">{% include "builder_checklist.html" %}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2 style="font-size: 16px;"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Save as a resume version</h2></div>
+        <form method="POST" action="/builder/{{ draft.draft_id }}/finish" data-builder-finish>
+            {{ csrf_field() }}
+            <div class="field">
+                <label for="label">Version name</label>
+                <input class="input" id="label" name="label" maxlength="100" value="{{ draft.title }}">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save to My Resumes</button>
+            <p class="field-hint" style="margin-top: 8px;">Saves a PDF you can match with jobs, check and compare. Your draft stays editable.</p>
+        </form>
+    </div>
+
+</aside>
+
+</div>
+
+{% if anchor %}<span hidden data-scroll-to="{{ anchor }}"></span>{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/builder.js') }}" defer></script>
+{% endblock %}

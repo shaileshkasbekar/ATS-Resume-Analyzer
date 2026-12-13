@@ -169,6 +169,19 @@ def _pdf_text(document):
         except Exception as e:
             print("OCR failed:", e)
 
+    return expand_ligatures(text)
+
+
+# Typeset PDFs often store "fi", "fl", "ff" as one ligature character, so
+# "Certifications" would not be found as a heading and "Profile" not as a word.
+LIGATURES = {"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st"}
+
+
+def expand_ligatures(text):
+
+    for ligature, letters in LIGATURES.items():
+        text = text.replace(ligature, letters)
+
     return text
 
 

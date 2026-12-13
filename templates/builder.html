@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Builder{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Resume builder</span>
+        <h1>Build your resume step by step</h1>
+        <p>Fill in a guided form and watch your resume take shape. The AI helps you word it, using only what you write. Download it as PDF or Word, and save it as a version every other tool can use.</p>
+    </div>
+    <a href="/tools" class="btn btn-ghost"><i class="fa-solid fa-compass" aria-hidden="true"></i> All tools</a>
+</div>
+
+<div class="stack">
+
+<section class="card" aria-labelledby="how-title">
+    <div class="card-head"><h2 id="how-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> How it works</h2></div>
+    <ol class="how-it-works">
+        <li><strong>Fill in the form</strong><span class="muted small">Contact details, education, skills, projects, experience. Short notes in your own words are enough.</span></li>
+        <li><strong>Let the AI help with wording</strong><span class="muted small">It turns your notes into resume bullets and a summary. It never adds skills, numbers or results you did not give.</span></li>
+        <li><strong>Download or save</strong><span class="muted small">PDF or Word, in 4 ATS-friendly designs. Save it as a version to match it with jobs.</span></li>
+    </ol>
+</section>
+
+<div class="grid grid-2">
+
+    <form method="POST" action="/builder/new" class="card">
+        {{ csrf_field() }}
+        <input type="hidden" name="source" value="blank">
+        <div class="card-head"><h2><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Start from scratch</h2></div>
+        <p class="muted">For your first resume, or a fresh start. Your progress is saved as you type.</p>
+        <div class="field" style="margin-top: 12px;">
+            <label for="title-new">Name this draft <span class="muted small">(only you see it)</span></label>
+            <input class="input" id="title-new" name="title" maxlength="100" placeholder="e.g. Backend developer resume">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-pen" aria-hidden="true"></i> Start building</button>
+    </form>
+
+    <form method="POST" action="/builder/new" class="card">
+        {{ csrf_field() }}
+        <div class="card-head"><h2><i class="fa-solid fa-file-import" aria-hidden="true"></i> Start from a saved resume</h2></div>
+        {% if versions %}
+        <p class="muted">Your saved resume is read into the form so you can edit it, change the design, or export it as Word. The saved version itself is not changed.</p>
+        <div class="field" style="margin-top: 12px;">
+            <label for="source">Saved resume</label>
+            <select class="input" id="source" name="source" required>
+                {% for v in versions %}<option value="v:{{ v.version_id }}">{{ v.label }} · {{ v.created_at.strftime("%d %b %Y") if v.created_at else "" }}</option>{% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-ghost"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Edit in the builder</button>
+        {% else %}
+        <p class="muted">You have no saved resumes yet. If you have a resume file, <a href="/resumes">save it on My Resumes</a> first and it will appear here.</p>
+        {% endif %}
+    </form>
+
+</div>
+
+<section class="card" aria-labelledby="drafts-title">
+    <div class="card-head"><h2 id="drafts-title"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Your drafts</h2></div>
+    {% if drafts %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th scope="col">Draft</th><th scope="col">Last edited</th><th scope="col">Saved as version</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                {% for d in drafts %}
+                <tr>
+                    <td><a href="/builder/{{ d.draft_id }}"><strong>{{ d.title }}</strong></a></td>
+                    <td class="muted small">{{ d.updated_at.strftime("%d %b %Y, %H:%M") if d.updated_at else "" }}</td>
+                    <td class="small">{% if d.version_label %}{{ d.version_label }}{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+                    <td>
+                        <div class="row-actions">
+                            <a href="/builder/{{ d.draft_id }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+                            <a href="/builder/{{ d.draft_id }}/export.pdf" class="btn btn-ghost btn-sm" aria-label="Download {{ d.title }} as PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</a>
+                            <a href="/builder/{{ d.draft_id }}/export.docx" class="btn btn-ghost btn-sm" aria-label="Download {{ d.title }} as Word"><i class="fa-solid fa-file-word" aria-hidden="true"></i> Word</a>
+                            <form method="POST" action="/builder/{{ d.draft_id }}/delete">
+                                {{ csrf_field() }}
+                                <button type="submit" class="btn btn-ghost btn-sm" aria-label="Delete draft {{ d.title }}" data-confirm="Delete this draft? Resume versions saved from it are kept."><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+        <h3>No drafts yet</h3>
+        <p>Start from scratch or from a saved resume above. Drafts are saved automatically while you type.</p>
+    </div>
+    {% endif %}
+</section>
+
+</div>
+
+{% endblock %}

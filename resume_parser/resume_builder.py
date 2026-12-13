@@ -77,6 +77,8 @@ COMMON_CSS = """
     .resume h2 { margin: 10pt 0 4pt 0; padding-bottom: 2pt; }
     .resume p { margin: 0 0 3pt 0; }
     .resume .li { margin-left: 10pt; }
+    .resume .entry { margin-top: 5pt; }
+    .resume .headline { font-size: 11pt; margin-bottom: 2pt; }
 """
 
 
@@ -286,7 +288,7 @@ def doc_to_text(doc):
     scored by the same engine as the original resume.
     """
 
-    lines = [doc["name"], doc["contact"]]
+    lines = [doc["name"], doc.get("headline", ""), doc["contact"]]
 
     for section in doc["sections"]:
 

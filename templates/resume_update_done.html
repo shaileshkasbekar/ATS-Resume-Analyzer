@@ -6,11 +6,36 @@
 
 <div class="page-head">
     <div>
-        <span class="eyebrow">Update resume with AI · done</span>
+        <span class="eyebrow">{{ "Resume builder" if builder_draft else "Update resume with AI" }} · done</span>
         <h1>“{{ version.label }}” is saved</h1>
+        {% if builder_draft %}
+        <p>Your resume is saved in My Resumes, so every tool can use it. Your draft is kept: edit it any time and save again.</p>
+        {% else %}
         <p>Your new resume version is ready, and your earlier version is unchanged. Here is what you can do next.</p>
+        {% endif %}
     </div>
+    {% if builder_draft %}
+    <div class="actions">
+        <a href="/resumes/{{ version.version_id }}/file" class="btn btn-primary"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Download PDF</a>
+        <a href="/resumes/{{ version.version_id }}/file.docx" class="btn btn-ghost"><i class="fa-solid fa-file-word" aria-hidden="true"></i> Word</a>
+    </div>
+    {% endif %}
 </div>
+
+{% if builder_draft and (ats_report or warnings) %}
+<section class="card" style="margin-bottom: 18px;" aria-labelledby="check-title">
+    <div class="card-head"><h2 id="check-title" style="font-size: 16px;"><i class="fa-solid fa-flask" aria-hidden="true"></i> Quick check of your new file</h2></div>
+    {% if ats_report %}
+    {% set real_issues = ats_report.confirmed %}
+    <p class="muted small">The ATS File Check read the PDF we just made: {{ ats_report.passed|length }} checks passed{% if real_issues %}, {{ real_issues|length }} issue(s) found{% endif %}.</p>
+    <ul class="list check-list" style="margin-top: 8px;">
+        {% for item in real_issues %}<li><i class="fa-solid {{ 'fa-circle-info' if item.area == 'Length' else 'fa-circle-xmark' }}" aria-hidden="true"{% if item.area == 'Length' %} style="color: var(--ok);"{% endif %}></i><span><strong>{{ item.area }}:</strong> {{ item.text }}</span></li>{% endfor %}
+        {% for item in ats_report.potential[:4] %}<li><i class="fa-solid fa-circle-info" style="color: var(--ok);" aria-hidden="true"></i><span><strong>{{ item.area }}:</strong> {{ item.text }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% for w in warnings %}<p class="field-hint"><i class="fa-solid fa-triangle-exclamation" style="color: var(--ok);" aria-hidden="true"></i> {{ w }}</p>{% endfor %}
+</section>
+{% endif %}
 
 <div class="grid grid-3">
 
@@ -57,6 +82,13 @@
 </section>
 {% endif %}
 
-<p style="margin-top: 18px;"><a href="/resumes/update?source=v:{{ version.version_id }}" class="btn btn-ghost"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Add something else</a></p>
+<p style="margin-top: 18px;">
+    {% if builder_draft %}
+    <a href="/builder/{{ builder_draft.draft_id }}" class="btn btn-ghost"><i class="fa-solid fa-pen" aria-hidden="true"></i> Keep editing the draft</a>
+    <a href="/general-analyzer" class="btn btn-ghost"><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i> Full quality check</a>
+    {% else %}
+    <a href="/resumes/update?source=v:{{ version.version_id }}" class="btn btn-ghost"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Add something else</a>
+    {% endif %}
+</p>
 
 {% endblock %}

@@ -231,6 +231,76 @@ def delete_version(user_id, version_id):
 
 
 # =========================================
+# Resume Builder drafts (upgrade_v9)
+# =========================================
+
+def _draft_row(row):
+
+    if row:
+        row["data"] = loads(row.get("data"), {})
+
+    return row
+
+
+def list_drafts(user_id):
+
+    return _query(
+        """
+        SELECT d.draft_id, d.title, d.template, d.version_id, d.updated_at, v.label AS version_label
+        FROM resume_drafts d LEFT JOIN resume_versions v ON v.version_id = d.version_id
+        WHERE d.user_id = %s
+        ORDER BY d.updated_at DESC, d.draft_id DESC
+        """,
+        (user_id,)
+    )
+
+
+def get_draft(user_id, draft_id):
+
+    return _draft_row(_query("SELECT * FROM resume_drafts WHERE draft_id = %s AND user_id = %s",
+                             (draft_id, user_id), one=True))
+
+
+def draft_for_version(user_id, version_id):
+    """The draft a version was built from, or None (uploaded versions have none)."""
+
+    return _draft_row(_query(
+        "SELECT * FROM resume_drafts WHERE version_id = %s AND user_id = %s ORDER BY updated_at DESC LIMIT 1",
+        (version_id, user_id), one=True))
+
+
+def create_draft(user_id, title, data, template):
+
+    draft_id, _ = _execute(
+        "INSERT INTO resume_drafts (user_id, title, data, template) VALUES (%s, %s, %s, %s)",
+        (user_id, title, json.dumps(data), template)
+    )
+
+    return draft_id
+
+
+def update_draft(user_id, draft_id, title, data, template):
+
+    _execute(
+        "UPDATE resume_drafts SET title = %s, data = %s, template = %s WHERE draft_id = %s AND user_id = %s",
+        (title, json.dumps(data), template, draft_id, user_id)
+    )
+
+
+def set_draft_version(user_id, draft_id, version_id):
+
+    _execute("UPDATE resume_drafts SET version_id = %s WHERE draft_id = %s AND user_id = %s",
+             (version_id, draft_id, user_id))
+
+
+def delete_draft(user_id, draft_id):
+
+    _, count = _execute("DELETE FROM resume_drafts WHERE draft_id = %s AND user_id = %s", (draft_id, user_id))
+
+    return count > 0
+
+
+# =========================================
 # Saved jobs
 # =========================================
 

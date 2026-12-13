@@ -93,7 +93,7 @@ def test_validate_changes_never_invents():
     chat = by["Chat App | Flask, Socket.IO"]
     assert "50 students" in chat["text"] and "40%" not in chat["text"] and "[add real number]" in chat["text"]
     assert "\n- " in chat["text"]                                # line breaks are kept
-    assert any("Django" in w.lower() or "django" in w for w in by["Shop | Django"]["warnings"])
+    assert any("Django" in w for w in by["Shop | Django"]["warnings"])
     assert len(changes) == 3                                     # bad replace and unknown section dropped
 
 
