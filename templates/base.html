@@ -17,11 +17,13 @@
         } catch (e) {}
     </script>
 
-    <title>{% block title %}ATS Resume Analyzer{% endblock %} | ATS Analyzer</title>
+    <title>{% block title %}ATS Resume Analyzer{% endblock %} | ATS Resume Analyzer</title>
 
     {% block meta %}
     <meta name="description" content="Free ATS resume checker: match your resume to a job description, see missing skills with evidence, and improve your resume step by step.">
     {% endblock %}
+    {% if session.get("user_id") %}<meta name="robots" content="noindex, nofollow">{% endif %}
+    <meta name="theme-color" content="#4f46e5">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

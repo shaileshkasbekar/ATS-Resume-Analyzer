@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 
 from docx_export import DOCX_MIME, doc_to_docx
 from models import repository
+from pdf_export import html_to_pdf
 from models.repository import _query
 from resume_parser.resume_builder import build_resume
 from resume_parser.resume_form import clean_data, form_to_doc
@@ -127,11 +128,37 @@ def download(version_id):
 
     path = os.path.abspath(version["file_path"]) if version.get("file_path") else ""
 
-    if not path or not os.path.isfile(path):
-        flash("The original file of this version is no longer stored on the server. Its text is still saved and can be analysed.", "warning")
+    if path and os.path.isfile(path):
+        return send_file(path, as_attachment=True, download_name=version["file_name"])
+
+    # On free hosting the disk is wiped on every restart; the text is kept in the database,
+    # so rebuild a clean PDF from it (a Resume Builder version from its form)
+
+    doc = _doc_for(version)
+
+    if not doc:
+        flash("The original file of this version is no longer stored on the server, and it has no readable text.", "warning")
         return redirect("/resumes")
 
-    return send_file(path, as_attachment=True, download_name=version["file_name"])
+    pdf = html_to_pdf(render_template("resume_doc.html", doc=doc), doc["css"])
+    name = os.path.splitext(version["file_name"] or "resume")[0] + ".pdf"
+
+    return Response(pdf, mimetype="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{secure_filename(name) or "resume.pdf"}"'})
+
+
+def _doc_for(version):
+    """The resume document of a version: from its Resume Builder draft, else rebuilt from its saved text."""
+
+    draft = repository.draft_for_version(session["user_id"], version["version_id"]) if repository.has_table("resume_drafts") else None
+
+    if draft:
+        return form_to_doc(clean_data(draft["data"]), draft.get("template") or "classic")
+
+    if (version.get("resume_text") or "").strip():
+        return build_resume(version["resume_text"], [], "classic")
+
+    return None
 
 
 @versions.route("/resumes/<int:version_id>/file.docx")
@@ -148,13 +175,9 @@ def download_docx(version_id):
     if not version:
         abort(404)
 
-    draft = repository.draft_for_version(session["user_id"], version_id) if repository.has_table("resume_drafts") else None
+    doc = _doc_for(version)
 
-    if draft:
-        doc = form_to_doc(clean_data(draft["data"]), draft.get("template") or "classic")
-    elif (version.get("resume_text") or "").strip():
-        doc = build_resume(version["resume_text"], [], "classic")
-    else:
+    if not doc:
         flash("This version has no readable text, so it cannot be turned into a Word file.", "warning")
         return redirect("/resumes")
 

@@ -66,7 +66,7 @@ def _layout_values():
     # Only needed for the sidebar; must never break a page (e.g. error pages)
 
     if "user_id" not in session:
-        return {"show_admin": False, "nav_stages": NAV_STAGES, "nav_active": None}
+        return {"show_admin": False, "nav_stages": NAV_STAGES, "nav_active": None, "site_url": site_url()}
 
     if "show_admin" not in g:
 
@@ -75,7 +75,8 @@ def _layout_values():
         except Exception:
             g.show_admin = False
 
-    return {"show_admin": g.show_admin, "nav_stages": NAV_STAGES, "nav_active": nav_active_url(request.path)}
+    return {"show_admin": g.show_admin, "nav_stages": NAV_STAGES, "nav_active": nav_active_url(request.path),
+            "site_url": site_url()}
 
 
 def site_url():
@@ -121,10 +122,18 @@ def robots():
         "Allow: /$",
         "Allow: /login",
         "Allow: /register",
-        "Disallow: /shared/",
+        # Private pages (they need a login anyway). Shared report links are NOT blocked here:
+        # they send "noindex" instead, which Google can only see if it may read the page.
+        "Disallow: /dashboard",
         "Disallow: /history",
         "Disallow: /report/",
         "Disallow: /agent",
+        "Disallow: /resumes",
+        "Disallow: /builder",
+        "Disallow: /job-match",
+        "Disallow: /applications",
+        "Disallow: /settings",
+        "Disallow: /admin",
         f"Sitemap: {site_url()}/sitemap.xml",
     ]
 
@@ -147,6 +156,14 @@ def sitemap():
 # =========================================
 # Error pages
 # =========================================
+
+@app.after_request
+def _robots_header(response):
+    # Shared report links and error pages must never appear in search results
+    if request.path.startswith("/shared/") or response.status_code >= 400:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
 
 @app.errorhandler(413)
 def file_too_large(error):

@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Free ATS Resume Checker and Job Match Score{% endblock %}
+{% block title %}Free ATS Resume Checker &amp; Resume Analyzer Online{% endblock %}
 
 {% block meta %}
-<meta name="description" content="Check your resume against a real job description. See which required skills you match, what is missing and why, get an explained ATS-style score, and improve your resume. Free for students.">
+<meta name="description" content="Free online ATS resume checker and analyzer. Match your resume to a real job description, see which skills are missing and why, and build an ATS-friendly resume by typing or speaking.">
 {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
 <link rel="canonical" href="{{ site_url }}/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ATS Resume Analyzer - free resume and job match checker">
+<meta property="og:site_name" content="ATS Resume Analyzer">
+<meta property="og:title" content="ATS Resume Analyzer - free ATS resume checker and resume builder">
 <meta property="og:description" content="Match your resume to a job, see missing skills with evidence, and fix them step by step.">
 <meta property="og:url" content="{{ site_url }}/">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {{ {"@context": "https://schema.org", "@type": "WebApplication", "name": "ATS Resume Analyzer",
     "url": site_url ~ "/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any",
     "description": "Free ATS resume checker that matches a resume to a job description and explains the score.",
+    "featureList": ["ATS resume check against a job description", "Missing skills with evidence",
+                    "Resume builder with voice input", "PDF and Word export", "Interview practice"],
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}|tojson }}
 </script>
 {% endblock %}
@@ -34,7 +38,7 @@
 <main class="landing" id="main-content">
 
     <section class="landing-hero">
-        <span class="eyebrow">Free ATS resume checker</span>
+        <span class="eyebrow">Free ATS resume checker &amp; online resume analyzer</span>
         <h1>See exactly why your resume fits a job — or doesn't</h1>
         <p>Paste a job description and upload your resume (PDF or Word). Get the job's real requirements, the line in your resume that proves each one, an explained match score, and clear steps to improve.</p>
         <div class="actions" style="justify-content: center;">
@@ -65,9 +69,21 @@
         </div>
     </section>
 
+    <section aria-labelledby="builder-title">
+        <h2 id="builder-title" class="landing-h2">No resume yet? Build one, even by speaking</h2>
+        <div class="card">
+            <p>The free resume builder asks you one question at a time: your education, skills, projects and internships.
+               Type your answers or simply say them out loud. Your words become an ATS-friendly resume with a live preview,
+               in four one-column designs, ready to download as PDF or Word.</p>
+            <p class="muted small" style="margin-top: 8px;">The AI can polish your wording, but it only uses what you said: it never adds skills, numbers or results you did not give.</p>
+        </div>
+    </section>
+
     <section class="card" aria-labelledby="faq-title">
         <h2 id="faq-title" class="landing-h2" style="margin-top: 0;">Questions</h2>
         <details class="expand"><summary>Is it free?</summary><div class="expand-body"><p>Yes. Create an account and analyse your resume.</p></div></details>
+        <details class="expand"><summary>What does an ATS resume checker do?</summary><div class="expand-body"><p>Many companies use an Applicant Tracking System (ATS) to read resumes before a person does. This resume analyzer reads your resume the same way, compares it with the job description and shows which required skills it can find, which are missing, and whether your file layout can be read correctly.</p></div></details>
+        <details class="expand"><summary>Do I need to install anything?</summary><div class="expand-body"><p>No. It works online in your browser, on a computer or a phone. Voice input works in Chrome and Edge.</p></div></details>
         <details class="expand"><summary>Is this the score a company's ATS will give me?</summary><div class="expand-body"><p>No tool can know that. This is an explained estimate based on the job description you provide, so you can see what to fix.</p></div></details>
         <details class="expand"><summary>Is my resume private?</summary><div class="expand-body"><p>Your files are stored privately and shown only to you. For AI features, the text is sent to the Groq AI service. You can delete any analysis at any time.</p></div></details>
     </section>

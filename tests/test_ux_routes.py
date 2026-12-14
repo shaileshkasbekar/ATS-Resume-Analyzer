@@ -332,7 +332,8 @@ def test_robots_and_sitemap(client, monkeypatch):
     sitemap = client.get("/sitemap.xml").data.decode()
 
     assert "Sitemap: https://ats.example.com/sitemap.xml" in robots
-    assert "Disallow: /shared/" in robots
+    # Shared links are readable by crawlers so their "noindex" is seen (blocking them would hide it)
+    assert "Disallow: /shared/" not in robots and "Disallow: /dashboard" in robots
     assert "<loc>https://ats.example.com/</loc>" in sitemap
 
 
