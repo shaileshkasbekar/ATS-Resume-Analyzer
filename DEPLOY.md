@@ -75,16 +75,25 @@ Render's free plan blocks the normal email ports, so the app sends email through
 Until this is set up, the "Forgot password?" page says that reset by email is not available yet.
 
 1. Sign up at <https://www.brevo.com> (free plan). Check the free daily email limit on their pricing page.
-2. **Senders, domains & IPs → Senders → Add a sender**: use the email address the reset emails should come
-   from (for example your Gmail), then click the confirmation link Brevo sends to that address.
-3. **SMTP & API → API keys → Generate a new API key**; copy it (it is shown once).
+   Brevo asks you to **verify a phone number** before the first email is sent. For the organisation address
+   (shown in emails) a college or work address is fine; it does not need to be your home address.
+2. **Settings → Senders, domains, IPs → Senders → Add a sender**: the address the reset emails come from
+   (a Gmail address works; choose **Add this sender anyway** at the "free email address" warning). Brevo emails
+   a 6-digit code to that address; enter it to verify. Use an address you can open.
+3. **Settings → SMTP & API → API keys & MCP → Generate API key**: name `render`, expiry *No expiration*,
+   access **Restricted**, and set only **Transactional email = All** (everything else *None*). Copy the key
+   (it is shown once). Do **not** click "Activate for API keys" (IP blocking): Render's free plan has no fixed
+   IP address, so it would block the website.
 4. Render → the service → **Environment** → add:
    - `BREVO_API_KEY`: the key
    - `MAIL_FROM_EMAIL`: the verified sender address
    - `MAIL_FROM_NAME` (optional): `ATS Resume Analyzer`
 5. Save and deploy, then try **Log in → Forgot password?** with your own email.
 
-Emails sent from a Gmail address through another service can land in **Spam**; the page tells users to look there.
+Emails sent from a Gmail address through another service can land in **Spam**; the page tells users to look there
+(in the first real test the email arrived in the inbox).
+Brevo switches off a key after **90 days without use**: if reset emails stop working after a quiet period,
+generate a new key the same way and replace `BREVO_API_KEY` in Render.
 For local testing you can use SMTP instead (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, see `tools/reminders.py`).
 
 Reset links work once, expire after 30 minutes, and only a hash of each link is stored (`password_resets`, `database/upgrade_v10.sql`).
