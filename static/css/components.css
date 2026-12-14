@@ -1231,3 +1231,98 @@ kbd {
     outline: 2px solid var(--primary);
     outline-offset: 1px;
 }
+
+
+/* =========================================
+   Public resume guides (/guides)
+   ========================================= */
+
+.guide-article {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    line-height: 1.7;
+    font-size: 16px;
+}
+
+.guide-article h1 {
+    font-size: clamp(28px, 4.5vw, 38px);
+    line-height: 1.2;
+    margin: 10px 0 6px;
+}
+
+.guide-article h2 {
+    font-size: 22px;
+    margin: 32px 0 10px;
+}
+
+.guide-article h3 {
+    font-size: 17px;
+    margin: 20px 0 6px;
+}
+
+.guide-article p,
+.guide-article ul,
+.guide-article ol {
+    margin: 0 0 14px;
+}
+
+.guide-article ul,
+.guide-article ol {
+    padding-left: 22px;
+}
+
+.guide-article li {
+    margin-bottom: 6px;
+}
+
+.guide-article pre {
+    white-space: pre-wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 0 16px;
+}
+
+.guide-article .table-wrap {
+    margin: 0 0 16px;
+}
+
+.guide-article table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.guide-article th,
+.guide-article td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.guide-article .tip {
+    border-left: 4px solid var(--primary);
+    background: var(--primary-soft);
+    padding: 12px 16px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 0 0 16px;
+}
+
+.guide-cta {
+    margin-top: 32px;
+}
+
+.guide-cta h2 {
+    margin-top: 0;
+}
+
+.guide-more {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+}

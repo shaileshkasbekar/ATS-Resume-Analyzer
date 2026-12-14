@@ -24,16 +24,7 @@
 
 {% block body %}
 
-<header class="landing-nav">
-    <a href="/" class="brand">
-        <div class="brand-icon"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i></div>
-        <strong>ATS Analyzer</strong>
-    </a>
-    <nav class="actions" aria-label="Account">
-        <a href="/login" class="btn btn-ghost">Log in</a>
-        <a href="/register" class="btn btn-primary">Sign up free</a>
-    </nav>
-</header>
+{% include "_public_nav.html" %}
 
 <main class="landing" id="main-content">
 
@@ -75,7 +66,19 @@
             <p>The free resume builder asks you one question at a time: your education, skills, projects and internships.
                Type your answers or simply say them out loud. Your words become an ATS-friendly resume with a live preview,
                in four one-column designs, ready to download as PDF or Word.</p>
-            <p class="muted small" style="margin-top: 8px;">The AI can polish your wording, but it only uses what you said: it never adds skills, numbers or results you did not give.</p>
+            <p class="muted small" style="margin-top: 8px;">The AI can polish your wording from what you said. Numbers you did not give become a placeholder, and any claim or tool you did not mention is flagged for you to check before you use it.</p>
+        </div>
+    </section>
+
+    <section aria-labelledby="guides-title">
+        <h2 id="guides-title" class="landing-h2">Free resume guides</h2>
+        <div class="grid grid-3">
+            {% for g in guides %}
+            <a href="/guides/{{ g.slug }}" class="card tool-card">
+                <h3>{{ g.title }}</h3>
+                <p class="muted small" style="margin-top: 6px;">{{ g.summary }}</p>
+            </a>
+            {% endfor %}
         </div>
     </section>
 
@@ -90,8 +93,6 @@
 
 </main>
 
-<footer class="landing-foot muted small">
-    ATS Resume Analyzer · made by Shailesh Kasbekar · SGGS Institute of Engineering and Technology, Nanded
-</footer>
+{% include "_public_footer.html" %}
 
 {% endblock %}

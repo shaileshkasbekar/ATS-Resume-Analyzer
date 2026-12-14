@@ -1,0 +1,15 @@
+<header class="landing-nav">
+    <a href="/" class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i></div>
+        <strong>ATS Resume Analyzer</strong>
+    </a>
+    <nav class="actions" aria-label="Account">
+        <a href="/guides" class="btn btn-ghost hide-sm">Guides</a>
+        {% if session.get("user_id") %}
+        <a href="/dashboard" class="btn btn-primary">My dashboard</a>
+        {% else %}
+        <a href="/login" class="btn btn-ghost">Log in</a>
+        <a href="/register" class="btn btn-primary">Sign up free</a>
+        {% endif %}
+    </nav>
+</header>

@@ -29,6 +29,7 @@ from routes.discover import discover
 from routes.guide import guide
 from routes.resume_update import resume_update
 from routes.builder import builder
+from routes.public_guides import GUIDES, public_guides
 from navigation import STAGES as NAV_STAGES, active_url as nav_active_url
 
 
@@ -52,7 +53,7 @@ init_security(app)
 
 for blueprint in (auth, upload, dashboard, history, general_analyzer, job_match,
                   assistant, reports, versions, jobs, career, workspace,
-                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update, builder):
+                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update, builder, public_guides):
     app.register_blueprint(blueprint)
 
 
@@ -97,7 +98,7 @@ def home():
     if "user_id" in session:
         return redirect("/dashboard")
 
-    return render_template("index.html", site_url=site_url(),
+    return render_template("index.html", site_url=site_url(), guides=GUIDES,
                            google_verification=os.getenv("GOOGLE_SITE_VERIFICATION", ""))
 
 
@@ -123,6 +124,7 @@ def robots():
         "Allow: /$",
         "Allow: /login",
         "Allow: /register",
+        "Allow: /guides",
         # Private pages (they need a login anyway). Shared report links are NOT blocked here:
         # they send "noindex" instead, which Google can only see if it may read the page.
         "Disallow: /dashboard",
@@ -144,8 +146,12 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
 
+    pages = [("/", None), ("/guides", None), ("/register", None), ("/login", None)]
+    pages += [(f"/guides/{g['slug']}", g["updated"].isoformat()) for g in GUIDES]
+
     urls = "".join(
-        f"<url><loc>{site_url()}{path}</loc></url>" for path in ("/", "/register", "/login")
+        f"<url><loc>{site_url()}{path}</loc>" + (f"<lastmod>{changed}</lastmod>" if changed else "") + "</url>"
+        for path, changed in pages
     )
 
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'

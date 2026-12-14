@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ guide.title }}{% endblock %}
+
+{% block meta %}
+<meta name="description" content="{{ guide.description }}">
+<link rel="canonical" href="{{ site_url }}/guides/{{ guide.slug }}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ATS Resume Analyzer">
+<meta property="og:title" content="{{ guide.title }}">
+<meta property="og:description" content="{{ guide.description }}">
+<meta property="og:url" content="{{ site_url }}/guides/{{ guide.slug }}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{{ {"@context": "https://schema.org", "@type": "Article", "headline": guide.title,
+    "description": guide.description, "url": site_url ~ "/guides/" ~ guide.slug,
+    "datePublished": guide.updated.isoformat(), "dateModified": guide.updated.isoformat(),
+    "author": {"@type": "Person", "name": "Shailesh Kasbekar"},
+    "publisher": {"@type": "Organization", "name": "ATS Resume Analyzer", "url": site_url ~ "/"},
+    "mainEntityOfPage": site_url ~ "/guides/" ~ guide.slug}|tojson }}
+</script>
+{% endblock %}
+
+{% block body %}
+
+{% include "_public_nav.html" %}
+
+<main class="landing" id="main-content">
+
+    <article class="guide-article">
+        <nav class="muted small" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides">Guides</a> › {{ guide.title }}</nav>
+        <h1>{{ guide.title }}</h1>
+        <p class="muted small">Updated {{ guide.updated.strftime("%d %B %Y").lstrip("0") }} · {{ guide.minutes }} min read · by Shailesh Kasbekar</p>
+
+        {% include "guides/" ~ guide.slug ~ ".html" %}
+
+        <aside class="card guide-cta">
+            <h2>Check your own resume</h2>
+            <p>Upload your resume and paste a job description: you get the job's real requirements, the line in your resume that proves each one, and what is missing. Free.</p>
+            <div class="actions">
+                <a href="/register" class="btn btn-primary"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Check my resume free</a>
+                <a href="/" class="btn btn-ghost">How it works</a>
+            </div>
+        </aside>
+    </article>
+
+    <section aria-labelledby="more-title" class="guide-more">
+        <h2 id="more-title" class="landing-h2">More guides</h2>
+        <div class="grid grid-2">
+            {% for g in others %}
+            <a href="/guides/{{ g.slug }}" class="card tool-card">
+                <h3>{{ g.title }}</h3>
+                <p class="muted small" style="margin-top: 6px;">{{ g.summary }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+</main>
+
+{% include "_public_footer.html" %}
+
+{% endblock %}

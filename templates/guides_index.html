@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Free resume guides for freshers{% endblock %}
+
+{% block meta %}
+<meta name="description" content="Free, practical resume guides for students and freshers: ATS-friendly resumes, matching a resume to a job description, and a one-page resume format for India.">
+<link rel="canonical" href="{{ site_url }}/guides">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ATS Resume Analyzer">
+<meta property="og:title" content="Free resume guides for freshers">
+<meta property="og:url" content="{{ site_url }}/guides">
+{% endblock %}
+
+{% block body %}
+
+{% include "_public_nav.html" %}
+
+<main class="landing" id="main-content">
+
+    <section class="landing-hero" style="padding-bottom: 0;">
+        <span class="eyebrow">Free resume guides</span>
+        <h1>Make a resume that ATS software and recruiters can read</h1>
+        <p>Short, practical guides for students and freshers. No sign-up needed to read them.</p>
+    </section>
+
+    <section aria-label="Guides">
+        <div class="grid grid-3">
+            {% for g in guides %}
+            <a href="/guides/{{ g.slug }}" class="card tool-card">
+                <h2 style="font-size: 18px;">{{ g.title }}</h2>
+                <p class="muted small" style="margin-top: 6px;">{{ g.summary }}</p>
+                <p class="small" style="margin-top: 10px;">{{ g.minutes }} min read <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></p>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+</main>
+
+{% include "_public_footer.html" %}
+
+{% endblock %}

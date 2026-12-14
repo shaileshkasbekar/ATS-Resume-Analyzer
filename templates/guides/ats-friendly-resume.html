@@ -1,0 +1,74 @@
+<p>Many companies collect job applications in an <strong>applicant tracking system (ATS)</strong>. When you upload your resume, the ATS turns the file into text and tries to put each part in the right field: your name, contact details, education, skills and experience. Recruiters then search and filter those fields, for example for "Python" or "B.Tech".</p>
+
+<p>So an "ATS-friendly" resume is simply one that a program can read correctly. If the ATS cannot read your skills, a recruiter who searches for them will not find you, however good the PDF looks. The checklist below covers the problems that cause this most often.</p>
+
+<div class="tip"><strong>Good to know:</strong> an ATS is not one product. Companies use many different systems, and each reads files a little differently. No tool can promise how a specific company's ATS will score you, so the safest approach is a simple file that every system can read.</div>
+
+<h2>1. Use a text-based PDF or a Word file</h2>
+<ul>
+    <li><strong>Save as PDF from Word or Google Docs</strong>, or upload the .docx itself, if the job portal asks for Word.</li>
+    <li><strong>Test it:</strong> open your PDF and try to select a line of text with the mouse. If you cannot select it, the PDF is an image (for example a scan or a photo), and most ATS will read nothing at all.</li>
+    <li>Avoid exporting from design tools as one big image.</li>
+</ul>
+
+<h2>2. Keep the layout to one column</h2>
+<p>Two-column resumes look modern, but many ATS read straight across the page. The left column (skills) and the right column (experience) then get mixed line by line, and your experience turns into nonsense. A single column is read in the order you wrote it.</p>
+<ul>
+    <li>No <strong>tables</strong> for layout, and no <strong>text boxes</strong>: some systems skip their content completely.</li>
+    <li>No <strong>skill bars or star ratings</strong>: they are drawings, so the ATS sees nothing. Write the skill name instead.</li>
+    <li>No <strong>icons</strong> in place of words (a phone icon instead of "Phone"). Icon fonts often come out as strange characters.</li>
+</ul>
+
+<h2>3. Use standard section headings</h2>
+<p>The ATS finds your sections by their headings. Use the names it expects:</p>
+<ul>
+    <li><strong>Summary</strong> (or Profile)</li>
+    <li><strong>Education</strong></li>
+    <li><strong>Skills</strong> (or Technical Skills)</li>
+    <li><strong>Projects</strong></li>
+    <li><strong>Experience</strong> (or Internships, Work Experience)</li>
+    <li><strong>Certifications</strong></li>
+    <li><strong>Achievements</strong></li>
+</ul>
+<p>Creative headings such as "My Journey" or "What I Bring" may not be recognised, so their content may be read as part of the wrong section.</p>
+
+<h2>4. Put your contact details in the main text</h2>
+<ul>
+    <li>Write your <strong>email, phone, city, LinkedIn and GitHub</strong> as plain text under your name.</li>
+    <li>Do not put them only in the page <strong>header or footer</strong> area of a Word file: some systems skip those areas.</li>
+    <li>Use one email address that you check, and write links in full, for example <code>github.com/your-name</code>.</li>
+</ul>
+
+<h2>5. Show your skills, do not only list them</h2>
+<p>A skills list is useful, because recruiters search for exact names. But a skill that only appears in the list is weak evidence. A skill that also appears in a project or internship line shows that you used it:</p>
+<pre>Weak:    Skills: Python, Flask, MySQL
+
+Strong:  Skills: Python, Flask, MySQL
+         Projects
+         Expense Tracker | Python, Flask, MySQL
+         - Built a REST API with Flask and stored expenses in MySQL
+         - Wrote unit tests with Pytest for the main endpoints</pre>
+<p>Use the common written name of each technology, and add the short form once if both are used: "JavaScript (JS)".</p>
+
+<h2>6. Keep dates and spelling consistent</h2>
+<ul>
+    <li>Pick one date format and use it everywhere: "Jun 2025 – Aug 2025" or "06/2025 – 08/2025", not a mix.</li>
+    <li>Give every internship and job a start and end date (or "Present" if you are still there).</li>
+    <li>Spell technologies the standard way: "MySQL", "Node.js", "C++". Spelling mistakes in skills make them unsearchable.</li>
+</ul>
+
+<h2>7. Do not try to trick the ATS</h2>
+<p>Old tips suggest hiding keywords in white text. Modern systems show recruiters the extracted text, so hidden words are visible, and claiming skills you do not have will come out in the interview. Honest keywords in real project lines work better.</p>
+
+<h2>Quick checklist</h2>
+<ul>
+    <li>☐ Text can be selected in the PDF</li>
+    <li>☐ One column, no tables, text boxes, skill bars or icons</li>
+    <li>☐ Standard headings: Education, Skills, Projects, Experience</li>
+    <li>☐ Email and phone in the main text, not only in the header</li>
+    <li>☐ Main skills appear in at least one project or experience line</li>
+    <li>☐ One date format everywhere</li>
+    <li>☐ File named like <code>Firstname_Lastname_Resume.pdf</code></li>
+</ul>
+
+<p>You can check most of these automatically: the <strong>ATS File Check</strong> in ATS Resume Analyzer reads your file the way an ATS does and reports columns, tables, text boxes, icons, header-only contact details, reading order and date formats. It separates <em>confirmed</em> problems in your file from <em>potential</em> ones that only some systems struggle with.</p>

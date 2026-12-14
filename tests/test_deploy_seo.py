@@ -143,3 +143,29 @@ def test_database_connections_are_reused_safely(client, test_db):
     fresh.close()
 
     database.close_all()
+
+
+def test_public_guides_are_readable_and_in_the_sitemap(client, monkeypatch):
+    from routes.public_guides import GUIDES
+
+    monkeypatch.setenv("APP_URL", "https://ats.example.com")
+
+    index = client.get("/guides")
+    assert index.status_code == 200 and '<link rel="canonical" href="https://ats.example.com/guides">' in index.get_data(as_text=True)
+
+    sitemap = client.get("/sitemap.xml").get_data(as_text=True)
+    home = client.get("/").get_data(as_text=True)
+
+    for g in GUIDES:
+        page = client.get(f"/guides/{g['slug']}")
+        html = page.get_data(as_text=True)
+        assert page.status_code == 200 and "X-Robots-Tag" not in page.headers and "noindex" not in html
+        assert f"<title>{g['title']} | ATS Resume Analyzer</title>" in html
+        assert f'<link rel="canonical" href="https://ats.example.com/guides/{g["slug"]}">' in html
+        assert '"@type": "Article"' in html and g["minutes"] >= 3
+        assert f"<loc>https://ats.example.com/guides/{g['slug']}</loc><lastmod>{g['updated'].isoformat()}</lastmod>" in sitemap
+        assert f'href="/guides/{g["slug"]}"' in home
+
+    assert client.get("/guides/no-such-guide").status_code == 404
+    assert "Allow: /guides" in client.get("/robots.txt").get_data(as_text=True)
+    assert "ATS Analyzer<" not in home and "<strong>ATS Resume Analyzer</strong>" in home
