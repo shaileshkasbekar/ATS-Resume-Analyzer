@@ -169,3 +169,8 @@ def test_public_guides_are_readable_and_in_the_sitemap(client, monkeypatch):
     assert client.get("/guides/no-such-guide").status_code == 404
     assert "Allow: /guides" in client.get("/robots.txt").get_data(as_text=True)
     assert "ATS Analyzer<" not in home and "<strong>ATS Resume Analyzer</strong>" in home
+
+
+def test_theme_switch_on_public_pages(client):
+    for path in ("/", "/login", "/register", "/guides", "/guides/ats-friendly-resume"):
+        assert "data-theme-toggle" in client.get(path).get_data(as_text=True), path

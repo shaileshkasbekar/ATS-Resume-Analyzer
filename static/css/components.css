@@ -1326,3 +1326,22 @@ kbd {
     width: 100%;
     margin: 0 auto;
 }
+
+
+/* Theme switch on public pages (home, guides, log in, register) */
+
+.auth-main {
+    position: relative;
+}
+
+.auth-theme {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+@media (max-width: 560px) {
+    .theme-switch [data-theme-label] {
+        display: none;            /* icon only on small phones */
+    }
+}

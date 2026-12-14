@@ -4,6 +4,7 @@
         <strong>ATS Resume Analyzer</strong>
     </a>
     <nav class="actions" aria-label="Account">
+        {% include "_theme_button.html" %}
         <a href="/guides" class="btn btn-ghost hide-sm">Guides</a>
         {% if session.get("user_id") %}
         <a href="/dashboard" class="btn btn-primary">My dashboard</a>
