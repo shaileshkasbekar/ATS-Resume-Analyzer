@@ -1,0 +1,41 @@
+# Keeps the live site awake and checks that it works.
+#
+# Render's free plan puts the site to sleep after 15 minutes without visitors, and waking
+# it takes about a minute (Google's crawler may give up on a sleeping site). This job
+# visits /health every 10 minutes. If the site does not answer after 3 tries, the job
+# fails and GitHub emails the repository owner, so it is also a free uptime check.
+#
+# Free: GitHub Actions minutes are free for public repositories, and one always-on
+# service fits in Render's 750 free hours per month.
+# Note: GitHub pauses scheduled jobs after 60 days without any commit to the repository;
+# re-enable it under the repository's Actions tab if that happens.
+
+name: Keep the live site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Visit the health check
+        env:
+          SITE: https://ats-resume-analyzer-fn3a.onrender.com
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 "$SITE/health" || true)
+            if [ "$code" = "200" ]; then
+              echo "The site is up (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt: HTTP $code, trying again in 20 seconds."
+            sleep 20
+          done
+          echo "The site did not answer: check Render's logs."
+          exit 1
