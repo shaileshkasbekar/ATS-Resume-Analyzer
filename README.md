@@ -299,7 +299,12 @@ that is created and deleted automatically (your real data is never touched).
 
 ## Putting it online
 
-See [DEPLOY.md](DEPLOY.md) (Railway: app + MySQL, `gunicorn wsgi:app`).
+**Live:** <https://ats-resume-analyzer-fn3a.onrender.com>
+
+Hosted for free: the app on **Render** (free web service, `render.yaml`, `gunicorn wsgi:app`) and the
+database on **TiDB Cloud Starter** (free, MySQL-compatible, encrypted connection). Every push to `main`
+deploys automatically. Steps, free-plan limits and Google Search Console setup: [DEPLOY.md](DEPLOY.md).
+To move data between MySQL databases: `python -m tools.migrate_db` (see the file for details).
 
 ---
 
