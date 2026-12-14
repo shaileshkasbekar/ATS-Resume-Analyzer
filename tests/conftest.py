@@ -166,9 +166,14 @@ def test_db():
 
     name = "ats_test_" + uuid.uuid4().hex[:8]
 
-    try:
-        connection = mysql.connector.connect(**Config.mysql_args(database=False))
-    except mysql.connector.Error:
+    connection = None
+    for attempt in range(3):                     # a cloud database can fail the first handshake
+        try:
+            connection = mysql.connector.connect(**Config.mysql_args(database=False))
+            break
+        except mysql.connector.Error:
+            continue
+    if connection is None:
         pytest.skip("MySQL is not reachable")
 
     cursor = connection.cursor()
@@ -195,7 +200,16 @@ def test_db():
 
     finally:
 
-        cursor.execute(f"DROP DATABASE IF EXISTS {name}")
+        from models.database import close_all
+        close_all()                              # reused connections must not hold the database open
+
+        try:
+            cursor.execute(f"DROP DATABASE IF EXISTS {name}")
+        except mysql.connector.Error:
+            # The long-lived connection may have been dropped while idle (cloud databases do this)
+            fresh = mysql.connector.connect(**Config.mysql_args(database=False))
+            fresh.cursor().execute(f"DROP DATABASE IF EXISTS {name}")
+            fresh.close()
         connection.close()
 
 

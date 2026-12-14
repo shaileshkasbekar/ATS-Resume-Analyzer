@@ -105,3 +105,41 @@ def test_render_blueprint_matches_the_app():
                  "healthCheckPath: /health", "key: MYSQL_URL", "key: GROQ_API_KEY", "generateValue: true"):
         assert line in text
     assert "sk-" not in text and "gsk_" not in text and "password" not in text.lower()     # no secrets in the file
+
+
+def test_database_connections_are_reused_safely(client, test_db):
+    from models import database
+    from models.database import get_db_connection
+
+    first = get_db_connection()
+    raw = first._connection
+    cursor = first.cursor()
+    cursor.execute("SELECT COUNT(*) FROM users")
+    cursor.fetchall()
+    first.close()
+    first.close()                                                # closing twice is harmless
+
+    second = get_db_connection()
+    assert second._connection is raw                             # the same connection, reused
+
+    # A reused connection sees rows written by another connection (no old snapshot left behind)
+    writer = get_db_connection()
+    w = writer.cursor()
+    w.execute("INSERT INTO users (full_name, email, password) VALUES ('Pool', 'pool@test.com', 'x')")
+    writer.commit()
+    writer.close()
+    c = second.cursor()
+    c.execute("SELECT COUNT(*) FROM users WHERE email = 'pool@test.com'")
+    assert c.fetchone()[0] == 1
+    second.close()
+
+    # A broken idle connection is replaced, not handed out
+    broken = get_db_connection()
+    dead = broken._connection
+    broken.close()
+    dead.close()
+    fresh = get_db_connection()
+    assert fresh._connection is not dead and fresh.is_connected()
+    fresh.close()
+
+    database.close_all()
