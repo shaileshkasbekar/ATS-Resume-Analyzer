@@ -70,3 +70,38 @@ def test_private_and_shared_pages_are_kept_out_of_search(client, test_db):
     assert shared.status_code == 200 and shared.headers["X-Robots-Tag"] == "noindex, nofollow"
     assert client.get("/no-such-page").headers["X-Robots-Tag"] == "noindex, nofollow"
     assert "X-Robots-Tag" not in client.get("/").headers
+
+
+def test_cloud_database_connections_are_encrypted(monkeypatch):
+    from config import mysql_connect_args
+    from database.setup import for_tidb
+
+    base = {"MYSQL_HOST": "localhost", "MYSQL_PORT": "3306", "MYSQL_USER": "root", "MYSQL_PASSWORD": "",
+            "MYSQL_DATABASE": "app", "MYSQL_SSL": ""}
+    assert "ssl_ca" not in mysql_connect_args(base)                       # local MySQL: no TLS
+
+    tidb = mysql_connect_args({**base, "MYSQL_HOST": "gateway01.ap-southeast-1.prod.aws.tidbcloud.com"})
+    assert tidb["ssl_verify_cert"] and tidb["ssl_verify_identity"] and os.path.exists(tidb["ssl_ca"])
+    assert "database" not in mysql_connect_args(base, database=False)
+    assert mysql_connect_args({**base, "MYSQL_SSL": "1"})["ssl_verify_cert"]
+
+    assert for_tidb("CREATE TABLE t (id INT AUTO_INCREMENT PRIMARY KEY);") == \
+        "CREATE TABLE t (id INT AUTO_INCREMENT PRIMARY KEY) AUTO_ID_CACHE=1"
+    assert for_tidb("ALTER TABLE t ADD COLUMN x INT") == "ALTER TABLE t ADD COLUMN x INT"
+
+
+def test_render_address_is_used_when_app_url_is_not_set(client, monkeypatch):
+    monkeypatch.delenv("APP_URL", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://ats-resume-analyzer.onrender.com")
+
+    assert '<link rel="canonical" href="https://ats-resume-analyzer.onrender.com/">' in client.get("/").get_data(as_text=True)
+    assert "Sitemap: https://ats-resume-analyzer.onrender.com/sitemap.xml" in client.get("/robots.txt").get_data(as_text=True)
+
+
+def test_render_blueprint_matches_the_app():
+    text = open(os.path.join(os.path.dirname(__file__), "..", "render.yaml"), encoding="utf-8").read()
+
+    for line in ("plan: free", "startCommand: python -m database.setup && gunicorn wsgi:app",
+                 "healthCheckPath: /health", "key: MYSQL_URL", "key: GROQ_API_KEY", "generateValue: true"):
+        assert line in text
+    assert "sk-" not in text and "gsk_" not in text and "password" not in text.lower()     # no secrets in the file

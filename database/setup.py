@@ -33,14 +33,15 @@ def run(connect=None, log=print):
     # Shown in the hosting logs, so a wrong database address is easy to spot
     log(f"Database: connecting to {Config.MYSQL_HOST}:{Config.MYSQL_PORT} as {Config.MYSQL_USER}, database '{name}'")
 
-    connection = (connect or mysql.connector.connect)(
-        host=Config.MYSQL_HOST, port=Config.MYSQL_PORT,
-        user=Config.MYSQL_USER, password=Config.MYSQL_PASSWORD
-    )
+    connection = (connect or mysql.connector.connect)(**Config.mysql_args(database=False))
 
     cursor = connection.cursor()
 
     try:
+
+        tidb = is_tidb(cursor)
+        if tidb:
+            log("Database: TiDB detected; new tables get AUTO_ID_CACHE=1 (ids in order, like MySQL)")
 
         cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{name}`")
         cursor.execute(f"USE `{name}`")
@@ -78,6 +79,9 @@ def run(connect=None, log=print):
                 if statement.upper().startswith(("CREATE DATABASE", "USE ")):
                     continue
 
+                if tidb:
+                    statement = for_tidb(statement)
+
                 try:
                     cursor.execute(statement)
                 except mysql.connector.Error as e:
@@ -95,6 +99,29 @@ def run(connect=None, log=print):
     finally:
         cursor.close()
         connection.close()
+
+
+def is_tidb(cursor):
+    """TiDB (e.g. TiDB Cloud) reports a version like '8.0.11-TiDB-v8.5.1'."""
+
+    try:
+        cursor.execute("SELECT VERSION()")
+        row = cursor.fetchone()
+        return "tidb" in str(row[0] if row else "").lower()
+    except mysql.connector.Error:
+        return False
+
+
+def for_tidb(statement):
+    """
+    TiDB hands out AUTO_INCREMENT ids in blocks, so a newer row can get a smaller id.
+    The app sorts by id in places ("newest first"); AUTO_ID_CACHE=1 keeps ids in order.
+    """
+
+    if statement.upper().startswith("CREATE TABLE") and "AUTO_ID_CACHE" not in statement.upper():
+        return statement.rstrip().rstrip(";") + " AUTO_ID_CACHE=1"
+
+    return statement
 
 
 if __name__ == "__main__":

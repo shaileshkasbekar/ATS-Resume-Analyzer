@@ -84,7 +84,8 @@ def site_url():
     The public address (APP_URL in .env when online), without a trailing slash.
     """
 
-    return (os.getenv("APP_URL") or request.host_url).rstrip("/")
+    # APP_URL if set; on Render its own public address; else the address of this request
+    return (os.getenv("APP_URL") or os.getenv("RENDER_EXTERNAL_URL") or request.host_url).rstrip("/")
 
 
 @app.route("/")

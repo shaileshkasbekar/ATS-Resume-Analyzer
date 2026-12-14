@@ -247,8 +247,7 @@ def _db_rows(test_db, sql, params=()):
     import mysql.connector
     from config import Config
 
-    connection = mysql.connector.connect(host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER,
-                                         password=Config.MYSQL_PASSWORD, database=test_db)
+    connection = mysql.connector.connect(**{**Config.mysql_args(database=False), "database": test_db})
     cursor = connection.cursor(dictionary=True)
     cursor.execute(sql, params)
     rows = cursor.fetchall()

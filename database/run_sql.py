@@ -54,11 +54,7 @@ def main():
     # also works for a fresh setup before the database exists.
     # Each .sql file selects the database with USE.
 
-    connection = mysql.connector.connect(
-        host=Config.MYSQL_HOST, port=Config.MYSQL_PORT,
-        user=Config.MYSQL_USER,
-        password=Config.MYSQL_PASSWORD
-    )
+    connection = mysql.connector.connect(**Config.mysql_args(database=False))
 
     cursor = connection.cursor()
 

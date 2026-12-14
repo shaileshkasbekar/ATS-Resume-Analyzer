@@ -84,8 +84,7 @@ def test_old_role_check_address_forwards_to_job_match(client, test_db):
 def test_role_check_form_gives_consistent_result(client, test_db):
     login(client, 1)
 
-    connection = mysql.connector.connect(host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER,
-                                         password=Config.MYSQL_PASSWORD, database=test_db)
+    connection = mysql.connector.connect(**{**Config.mysql_args(database=False), "database": test_db})
     try:
         cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT role_id FROM job_roles WHERE role_name = 'DevOps Engineer'")
@@ -102,8 +101,7 @@ def test_role_check_form_gives_consistent_result(client, test_db):
 
     assert response.status_code == 200
 
-    connection = mysql.connector.connect(host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER,
-                                         password=Config.MYSQL_PASSWORD, database=test_db)
+    connection = mysql.connector.connect(**{**Config.mysql_args(database=False), "database": test_db})
     try:
         cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM jd_results ORDER BY jd_result_id DESC LIMIT 1")

@@ -17,9 +17,7 @@ USER_B = 2
 
 
 def db(test_db):
-    return mysql.connector.connect(
-        host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER, password=Config.MYSQL_PASSWORD, database=test_db
-    )
+    return mysql.connector.connect(**{**Config.mysql_args(database=False), "database": test_db})
 
 
 def one(test_db, sql, params=()):

@@ -167,9 +167,7 @@ def test_db():
     name = "ats_test_" + uuid.uuid4().hex[:8]
 
     try:
-        connection = mysql.connector.connect(
-            host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER, password=Config.MYSQL_PASSWORD
-        )
+        connection = mysql.connector.connect(**Config.mysql_args(database=False))
     except mysql.connector.Error:
         pytest.skip("MySQL is not reachable")
 
@@ -179,12 +177,15 @@ def test_db():
 
         cursor.execute(f"CREATE DATABASE {name}")
 
+        from database.setup import for_tidb, is_tidb
+        tidb = is_tidb(cursor)
+
         for path in ["database/schema.sql", "database/upgrade_v3.sql", "database/upgrade_v4.sql", "database/upgrade_v5.sql", "database/upgrade_v6.sql", "database/upgrade_v7.sql", "database/upgrade_v8.sql", "database/upgrade_v9.sql"]:
 
             sql = open(path, encoding="utf-8").read().replace("ats_resume_analyzer_v2", name)
 
             for statement in split_statements(sql):
-                cursor.execute(statement)
+                cursor.execute(for_tidb(statement) if tidb else statement)
 
         cursor.execute(f"USE {name}")
         cursor.execute("INSERT INTO users (full_name, email, password) VALUES ('User A', 'a@test.com', 'x'), ('User B', 'b@test.com', 'x')")

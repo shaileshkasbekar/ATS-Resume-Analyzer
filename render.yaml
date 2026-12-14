@@ -1,0 +1,33 @@
+# Render Blueprint: the website on Render's free plan.
+# The database is TiDB Cloud (free, MySQL-compatible): put its address in MYSQL_URL.
+# Render asks for the values marked "sync: false" when you create the Blueprint.
+services:
+  - type: web
+    name: ats-resume-analyzer
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m database.setup && gunicorn wsgi:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: MYSQL_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: GUNICORN_THREADS
+        value: "4"

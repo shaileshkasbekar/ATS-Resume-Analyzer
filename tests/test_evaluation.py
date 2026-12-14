@@ -27,8 +27,7 @@ def test_every_role_skill_is_known_to_the_job_reader(test_db):
     descriptions; otherwise postings asking for it lose that requirement.
     """
 
-    connection = mysql.connector.connect(host=Config.MYSQL_HOST, port=Config.MYSQL_PORT, user=Config.MYSQL_USER,
-                                         password=Config.MYSQL_PASSWORD, database=test_db)
+    connection = mysql.connector.connect(**{**Config.mysql_args(database=False), "database": test_db})
     try:
         cursor = connection.cursor()
         cursor.execute("SELECT DISTINCT skill_name FROM job_role_skills")
