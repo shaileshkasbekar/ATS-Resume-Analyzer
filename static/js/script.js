@@ -874,3 +874,64 @@ document.querySelectorAll("[data-fill]").forEach(function (chip) {
         box.focus();
     });
 });
+
+
+// -----------------------------------------
+// New password: live checklist, show / hide, "passwords match"
+// (the server checks the same rules: password_rules.py)
+// -----------------------------------------
+
+(function () {
+
+    var RULE_TESTS = {
+        length: function (v) { return v.length >= 8; },
+        lower: function (v) { return /[a-z]/.test(v); },
+        upper: function (v) { return /[A-Z]/.test(v); },
+        digit: function (v) { return /[0-9]/.test(v); },
+        special: function (v) { return /[^A-Za-z0-9]/.test(v); }
+    };
+
+    document.querySelectorAll("[data-password-rules]").forEach(function (list) {
+        var input = document.getElementById(list.getAttribute("data-password-rules"));
+        if (!input) { return; }
+        function update() {
+            list.querySelectorAll("[data-rule]").forEach(function (item) {
+                var test = RULE_TESTS[item.getAttribute("data-rule")];
+                var ok = test ? test(input.value) : false;
+                item.classList.toggle("ok", ok);
+                var icon = item.querySelector("i");
+                if (icon) { icon.className = ok ? "fa-solid fa-circle-check" : "fa-regular fa-circle"; }
+            });
+        }
+        input.addEventListener("input", update);
+        update();
+    });
+
+    document.querySelectorAll("[data-toggle-password]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var input = document.getElementById(button.getAttribute("data-toggle-password"));
+            if (!input) { return; }
+            var show = input.type === "password";
+            input.type = show ? "text" : "password";
+            input.setAttribute("data-was-password", "1");
+            button.setAttribute("aria-pressed", show ? "true" : "false");
+            button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            var icon = button.querySelector("i");
+            if (icon) { icon.className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye"; }
+        });
+    });
+
+    document.querySelectorAll("[data-must-match]").forEach(function (confirm) {
+        var original = document.getElementById(confirm.getAttribute("data-must-match"));
+        var hint = document.querySelector("[data-match-hint='" + confirm.id + "']");
+        if (!original) { return; }
+        function check() {
+            var same = confirm.value === original.value;
+            confirm.setCustomValidity(confirm.value && !same ? "The passwords do not match." : "");
+            if (hint) { hint.textContent = confirm.value ? (same ? "Passwords match." : "Passwords do not match yet.") : ""; }
+        }
+        confirm.addEventListener("input", check);
+        original.addEventListener("input", check);
+    });
+
+})();

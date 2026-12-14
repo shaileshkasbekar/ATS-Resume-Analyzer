@@ -1345,3 +1345,56 @@ kbd {
         display: none;            /* icon only on small phones */
     }
 }
+
+
+/* New password checklist and show / hide button */
+
+.password-rules {
+    list-style: none;
+    margin: 8px 0 4px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+    font-size: 13px;
+    color: var(--text-2);
+}
+
+.password-rules li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.password-rules li.ok {
+    color: var(--good);
+}
+
+.input-wrap .password-eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    padding: 6px;
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+@media (max-width: 420px) {
+    .password-rules {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.input-wrap .password-eye i {
+    position: static;
+    transform: none;
+    pointer-events: none;
+}
+
+.input-wrap .input[type="password"],
+.input-wrap .input[data-was-password] {
+    padding-right: 42px;          /* room for the eye button */
+}

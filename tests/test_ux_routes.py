@@ -258,20 +258,24 @@ def test_settings_profile_and_password(client, test_db):
     client.post("/settings/profile", data={"fullname": "New Name"})
     assert b"New Name" in client.get("/settings").data
 
-    wrong = client.post("/settings/password", data={"current_password": "nope", "new_password": "newpassword1",
-                                                    "confirm_password": "newpassword1"}, follow_redirects=True)
+    wrong = client.post("/settings/password", data={"current_password": "nope", "new_password": "Fresh#Key72",
+                                                    "confirm_password": "Fresh#Key72"}, follow_redirects=True)
     assert b"current password is not correct" in wrong.data
 
-    mismatch = client.post("/settings/password", data={"current_password": "oldpassword1", "new_password": "newpassword1",
-                                                       "confirm_password": "different1"}, follow_redirects=True)
+    mismatch = client.post("/settings/password", data={"current_password": "oldpassword1", "new_password": "Fresh#Key72",
+                                                       "confirm_password": "Fresh#Key73"}, follow_redirects=True)
     assert b"do not match" in mismatch.data
 
-    ok = client.post("/settings/password", data={"current_password": "oldpassword1", "new_password": "newpassword1",
-                                                 "confirm_password": "newpassword1"}, follow_redirects=True)
+    weak = client.post("/settings/password", data={"current_password": "oldpassword1", "new_password": "newpassword1",
+                                                   "confirm_password": "newpassword1"}, follow_redirects=True)
+    assert b"Choose a stronger password" in weak.data
+
+    ok = client.post("/settings/password", data={"current_password": "oldpassword1", "new_password": "Fresh#Key72",
+                                                 "confirm_password": "Fresh#Key72"}, follow_redirects=True)
     assert b"Password changed" in ok.data
 
     client.get("/logout")
-    response = client.post("/login", data={"email": "settings@test.com", "password": "newpassword1"})
+    response = client.post("/login", data={"email": "settings@test.com", "password": "Fresh#Key72"})
     assert response.headers["Location"].endswith("/dashboard")
 
 

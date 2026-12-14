@@ -5,12 +5,11 @@ from models.database import get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 import mysql.connector
 
+from password_rules import RULES as PASSWORD_RULES, password_problems
 from security import rate_limit
 
 auth = Blueprint("auth", __name__)
 
-
-MIN_PASSWORD_LENGTH = 8
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$")
 
@@ -24,20 +23,28 @@ def register():
         fullname = request.form.get("fullname", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password")
+
+        def again(message):
+            # Keep the name and email filled in; never send the password back
+            flash(message, "danger")
+            return render_template("register.html", fullname=fullname[:100], email=email[:100],
+                                   password_rules=PASSWORD_RULES), 400
 
         # Validate input
 
         if not 2 <= len(fullname) <= 100:
-            flash("Please enter your full name.", "danger")
-            return redirect("/register")
+            return again("Please enter your full name.")
 
         if not EMAIL_PATTERN.match(email) or len(email) > 100:
-            flash("Please enter a valid email address.", "danger")
-            return redirect("/register")
+            return again("Please enter a valid email address.")
 
-        if len(password) < MIN_PASSWORD_LENGTH:
-            flash(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.", "danger")
-            return redirect("/register")
+        problems = password_problems(password, email=email, name=fullname)
+        if problems:
+            return again("Choose a stronger password: " + " ".join(problems))
+
+        if confirm is not None and confirm != password:
+            return again("The two passwords do not match.")
 
         # Hash the password before storing it
         hashed_password = generate_password_hash(password)
@@ -71,7 +78,7 @@ def register():
         flash("Registration Successful! Please Login.", "success")
         return redirect("/login")
 
-    return render_template("register.html")
+    return render_template("register.html", fullname="", email="", password_rules=PASSWORD_RULES)
 
 
 @auth.route("/login", methods=["GET", "POST"])

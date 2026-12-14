@@ -38,12 +38,13 @@
         </div>
         <div class="field">
             <label for="new_password">New password</label>
-            <input class="input" type="password" id="new_password" name="new_password" minlength="8" required autocomplete="new-password">
-            <span class="field-hint">At least 8 characters.</span>
+            <input class="input" type="password" id="new_password" name="new_password" minlength="8" maxlength="128" required autocomplete="new-password">
+            {% with target_id = "new_password" %}{% include "_password_rules.html" %}{% endwith %}
         </div>
         <div class="field">
             <label for="confirm_password">Confirm new password</label>
-            <input class="input" type="password" id="confirm_password" name="confirm_password" minlength="8" required autocomplete="new-password">
+            <input class="input" type="password" id="confirm_password" name="confirm_password" minlength="8" maxlength="128" required autocomplete="new-password" data-must-match="new_password">
+            <span class="field-hint" data-match-hint="confirm_password" aria-live="polite"></span>
         </div>
         <button type="submit" class="btn btn-primary">Change password</button>
     </form>

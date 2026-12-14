@@ -56,14 +56,34 @@ def test_login_rate_limit(client, test_db):
 
 
 def test_register_password_policy(client, test_db):
+    from security import reset_rate_limits
+
     response = client.post("/register", data={"fullname": "New User", "email": "new@test.com", "password": "short"}, follow_redirects=True)
     assert b"at least 8 characters" in response.data
+    assert b'value="new@test.com"' in response.data and b'value="short"' not in response.data   # email kept, password not
+
+    for weak, reason in (("12345678", b"uppercase"), ("abcdefgh", b"number"), ("Abcdefg1", b"special character"),
+                         ("Password@123", b"too common"), ("Xy@91234", b"1234"), ("Newuser@97", b"your name or email")):
+        reset_rate_limits()                    # registration allows 5 tries per 10 minutes
+        page = client.post("/register", data={"fullname": "New User", "email": "newuser@test.com", "password": weak,
+                                              "confirm_password": weak})
+        assert page.status_code == 400 and reason in page.data, weak
+
+    reset_rate_limits()
+    mismatch = client.post("/register", data={"fullname": "New User", "email": "new2@test.com", "password": "Tr7#vLqp2z",
+                                              "confirm_password": "Tr7#vLqp2y"})
+    assert b"do not match" in mismatch.data
+
+    from test_phase_routes import one          # none of the rejected passwords created an account
+    created = one(test_db, "SELECT COUNT(*) AS n FROM users WHERE email IN ('new@test.com', 'newuser@test.com', 'new2@test.com')")
+    assert created["n"] == 0
 
 
 def test_register_and_login(client, test_db):
-    client.post("/register", data={"fullname": "Real User", "email": "Real@Test.com", "password": "longpassword1"})
+    client.post("/register", data={"fullname": "Real User", "email": "Real@Test.com", "password": "Tr7#vLqp2z",
+                                   "confirm_password": "Tr7#vLqp2z"})
 
-    response = client.post("/login", data={"email": "real@test.com", "password": "longpassword1"})
+    response = client.post("/login", data={"email": "real@test.com", "password": "Tr7#vLqp2z"})
 
     assert response.headers["Location"].endswith("/dashboard")
 

@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from models import repository
 from models.repository import _execute, _query, loads
-from routes.auth import MIN_PASSWORD_LENGTH
+from password_rules import RULES as PASSWORD_RULES, password_problems
 from routes.career import roadmap_progress
 from security import login_required, rate_limit
 from tools.reminders import email_configured
@@ -228,7 +228,7 @@ def settings():
     )
 
     return render_template("settings.html", user=user, has_reminders=has_reminders,
-                           email_ready=email_configured())
+                           email_ready=email_configured(), password_rules=PASSWORD_RULES)
 
 
 @workspace.route("/settings/reminders", methods=["POST"])
@@ -276,14 +276,19 @@ def change_password():
     new = request.form.get("new_password", "")
     confirm = request.form.get("confirm_password", "")
 
-    user = _query("SELECT password FROM users WHERE user_id = %s", (session["user_id"],), one=True)
+    user = _query("SELECT password, email, full_name FROM users WHERE user_id = %s", (session["user_id"],), one=True)
 
     if not user or not check_password_hash(user["password"], current):
         flash("Your current password is not correct.", "danger")
         return redirect("/settings")
 
-    if len(new) < MIN_PASSWORD_LENGTH:
-        flash(f"The new password must be at least {MIN_PASSWORD_LENGTH} characters.", "danger")
+    problems = password_problems(new, email=user["email"], name=user["full_name"])
+    if problems:
+        flash("Choose a stronger password: " + " ".join(problems), "danger")
+        return redirect("/settings")
+
+    if new == current:
+        flash("The new password must be different from the current one.", "danger")
         return redirect("/settings")
 
     if new != confirm:
