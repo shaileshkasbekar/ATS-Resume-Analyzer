@@ -138,6 +138,10 @@ It combines a **rule-based scoring engine** (skill matching, weights, technology
 
 ### 🔒 Security
 - Password hashing, login rate limiting, CSRF protection on every form, secure session cookies
+- **Strong password rules** for new passwords (`password_rules.py`): length, upper and lower case, a number, a special
+  character, no common passwords, no runs like 1234, not the user's name or email; live checklist on the page
+- **Forgot password:** one-time reset links by email (Brevo HTTPS API or SMTP, `mailer.py`), valid 30 minutes,
+  only a hash stored, the same answer for unknown emails (`routes/password_reset.py`)
 - Every record is checked against the logged-in user; resumes are stored outside the public folder
 - File type checks (real PDF signature), size limit, safe handling of broken PDFs
 - Uploaded documents are treated as untrusted: instructions inside them are ignored and AI output is validated

@@ -30,6 +30,7 @@ from routes.guide import guide
 from routes.resume_update import resume_update
 from routes.builder import builder
 from routes.public_guides import GUIDES, public_guides
+from routes.password_reset import password_reset
 from navigation import STAGES as NAV_STAGES, active_url as nav_active_url
 
 
@@ -53,7 +54,7 @@ init_security(app)
 
 for blueprint in (auth, upload, dashboard, history, general_analyzer, job_match,
                   assistant, reports, versions, jobs, career, workspace,
-                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update, builder, public_guides):
+                  applications, writer, admin, agent, ats_lab, interview_sim, github, discover, guide, resume_update, builder, public_guides, password_reset):
     app.register_blueprint(blueprint)
 
 
@@ -137,6 +138,7 @@ def robots():
         "Disallow: /applications",
         "Disallow: /settings",
         "Disallow: /admin",
+        "Disallow: /reset-password/",
         f"Sitemap: {site_url()}/sitemap.xml",
     ]
 
@@ -167,7 +169,7 @@ def sitemap():
 @app.after_request
 def _robots_header(response):
     # Shared report links and error pages must never appear in search results
-    if request.path.startswith("/shared/") or response.status_code >= 400:
+    if request.path.startswith(("/shared/", "/reset-password/", "/forgot-password")) or response.status_code >= 400:
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 

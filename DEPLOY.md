@@ -69,7 +69,27 @@ It ends with "every row count matches". It refuses to overwrite a target that al
 Optional variables (Render → the service → **Environment**): `APP_URL` (only if you use another address),
 `ADMIN_EMAILS`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `GITHUB_TOKEN`, `GOOGLE_SITE_VERIFICATION`.
 
-## 4. Updating the site
+## 4. Email for "Forgot password" (free, optional)
+
+Render's free plan blocks the normal email ports, so the app sends email through **Brevo's HTTPS API**.
+Until this is set up, the "Forgot password?" page says that reset by email is not available yet.
+
+1. Sign up at <https://www.brevo.com> (free plan). Check the free daily email limit on their pricing page.
+2. **Senders, domains & IPs → Senders → Add a sender**: use the email address the reset emails should come
+   from (for example your Gmail), then click the confirmation link Brevo sends to that address.
+3. **SMTP & API → API keys → Generate a new API key**; copy it (it is shown once).
+4. Render → the service → **Environment** → add:
+   - `BREVO_API_KEY`: the key
+   - `MAIL_FROM_EMAIL`: the verified sender address
+   - `MAIL_FROM_NAME` (optional): `ATS Resume Analyzer`
+5. Save and deploy, then try **Log in → Forgot password?** with your own email.
+
+Emails sent from a Gmail address through another service can land in **Spam**; the page tells users to look there.
+For local testing you can use SMTP instead (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, see `tools/reminders.py`).
+
+Reset links work once, expire after 30 minutes, and only a hash of each link is stored (`password_resets`, `database/upgrade_v10.sql`).
+
+## 5. Updating the site
 
 ```
 git add .
@@ -80,7 +100,7 @@ git push
 Render builds the new version and switches to it only when `/health` answers. If a build fails,
 the old version keeps running: Render → the service → **Events / Logs** shows why.
 
-## 5. Google Search
+## 6. Google Search
 
 Already done by the app: `robots.txt`, `sitemap.xml`, titles, descriptions and canonical addresses on the
 public pages (home, register, log in), structured data, a mobile layout and HTTPS. Private pages, shared

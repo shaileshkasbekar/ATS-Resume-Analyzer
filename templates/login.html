@@ -37,11 +37,17 @@
                 </div>
 
                 <div class="field">
-                    <label for="password">Password</label>
+                    <div class="label-row">
+                        <label for="password">Password</label>
+                        <a href="/forgot-password" class="small">Forgot password?</a>
+                    </div>
                     <div class="input-wrap">
                         <i class="fa-solid fa-lock"></i>
                         <input class="input" type="password" id="password" name="password"
-                               placeholder="Your password" required>
+                               placeholder="Your password" required autocomplete="current-password">
+                        <button type="button" class="password-eye" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
 

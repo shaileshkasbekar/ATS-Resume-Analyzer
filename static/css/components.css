@@ -1398,3 +1398,10 @@ kbd {
 .input-wrap .input[data-was-password] {
     padding-right: 42px;          /* room for the eye button */
 }
+
+.label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}

@@ -185,7 +185,7 @@ def test_db():
         from database.setup import for_tidb, is_tidb
         tidb = is_tidb(cursor)
 
-        for path in ["database/schema.sql", "database/upgrade_v3.sql", "database/upgrade_v4.sql", "database/upgrade_v5.sql", "database/upgrade_v6.sql", "database/upgrade_v7.sql", "database/upgrade_v8.sql", "database/upgrade_v9.sql"]:
+        for path in ["database/schema.sql", "database/upgrade_v3.sql", "database/upgrade_v4.sql", "database/upgrade_v5.sql", "database/upgrade_v6.sql", "database/upgrade_v7.sql", "database/upgrade_v8.sql", "database/upgrade_v9.sql", "database/upgrade_v10.sql"]:
 
             sql = open(path, encoding="utf-8").read().replace("ats_resume_analyzer_v2", name)
 
