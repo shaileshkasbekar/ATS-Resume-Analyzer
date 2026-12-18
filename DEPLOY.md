@@ -17,6 +17,7 @@ All Render settings are in `render.yaml`.
 ## Limits of the free plans
 
 - **Render sleeps** after 15 minutes without visitors. The next visit wakes it, which takes **about one minute**.
+  Section 7 keeps it awake for free.
 - Render gives **750 free hours** per month (enough for one service all month), **5 GB** of traffic per month.
   If the traffic runs out, Render pauses the site until next month; nothing is charged without a card.
 - **Files on Render are wiped** on every deploy, restart and sleep. Resume text, analyses, drafts and versions
@@ -125,6 +126,21 @@ report links and error pages send `noindex`, so they never appear in Google.
 Google decides if and when a site is shown; nothing guarantees indexing or a ranking. A new site usually
 appears for its exact name within days to a few weeks; broad searches such as "ATS resume checker" take
 much longer. Links from your GitHub profile, LinkedIn and portfolio help Google find it.
+
+## 7. Keep the site awake (free)
+
+1. Sign up at <https://cron-job.org> (free, no card).
+2. **Create cronjob**: URL `https://ats-resume-analyzer-fn3a.onrender.com/health`, schedule **every 10 minutes**
+   (safely under Render's 15-minute sleep timer; every minute only adds requests for no benefit).
+3. **Notifications**: turn on "notify me when the job fails", so you get an email if the site is really down.
+
+`/health` also checks the database, so a failure means a real problem. One always-on service fits in Render's
+750 free hours per month.
+
+The repository also has a GitHub Actions job (`.github/workflows/keep-awake.yml`) that checks `/health` and waits
+up to 5 minutes for a waking site. GitHub runs scheduled jobs late on free accounts (in practice every 4-6 hours),
+so it is a backup uptime check, not what keeps the site awake. GitHub pauses it after 60 days without a commit;
+switch it on again in the repository's **Actions** tab.
 
 ## Things to know
 
