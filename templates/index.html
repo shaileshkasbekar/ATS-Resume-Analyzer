@@ -17,7 +17,8 @@
     "url": site_url ~ "/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any",
     "description": "Free ATS resume checker that matches a resume to a job description and explains the score.",
     "featureList": ["ATS resume check against a job description", "Missing skills with evidence",
-                    "Resume builder with voice input", "PDF and Word export", "Interview practice"],
+                    "Resume builder with voice input", "PDF and Word export", "Interview practice",
+                    "AI career agent with specialist agents"],
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}|tojson }}
 </script>
 {% endblock %}
@@ -51,6 +52,7 @@
     <section aria-labelledby="features-title">
         <h2 id="features-title" class="landing-h2">What you get</h2>
         <div class="grid grid-3">
+            <div class="card" style="grid-column: 1 / -1;"><h3><i class="fa-solid fa-robot" style="color: var(--primary);" aria-hidden="true"></i> AI Career Agent</h3><p class="muted small" style="margin-top: 6px;">Type your goal in plain words, like "How well do I match this job and what should I learn first?". A planner picks specialist AI agents (job match, skill gaps, resume fixes, learning roadmap); they use the same checked scoring tools, and every step they take is shown to you.</p></div>
             <div class="card"><h3><i class="fa-solid fa-handshake" style="color: var(--primary);" aria-hidden="true"></i> Job match score</h3><p class="muted small" style="margin-top: 6px;">Checked only against what the job asks for. Aliases like JS = JavaScript understood; Java is never confused with JavaScript.</p></div>
             <div class="card"><h3><i class="fa-solid fa-magnifying-glass" style="color: var(--primary);" aria-hidden="true"></i> Evidence, not guesses</h3><p class="muted small" style="margin-top: 6px;">Each skill shows where it was found: a project, your experience, or only your skills list.</p></div>
             <div class="card"><h3><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary);" aria-hidden="true"></i> Honest AI suggestions</h3><p class="muted small" style="margin-top: 6px;">Rewrites only use facts from your resume. Invented skills are blocked and made-up numbers become placeholders.</p></div>
