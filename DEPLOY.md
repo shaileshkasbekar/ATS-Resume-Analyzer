@@ -137,10 +137,14 @@ much longer. Links from your GitHub profile, LinkedIn and portfolio help Google 
 `/health` also checks the database, so a failure means a real problem. One always-on service fits in Render's
 750 free hours per month.
 
-The repository also has a GitHub Actions job (`.github/workflows/keep-awake.yml`) that checks `/health` and waits
-up to 5 minutes for a waking site. GitHub runs scheduled jobs late on free accounts (in practice every 4-6 hours),
-so it is a backup uptime check, not what keeps the site awake. GitHub pauses it after 60 days without a commit;
-switch it on again in the repository's **Actions** tab.
+If cron-job.org shows **Failed (output too large)**, open the job's **EDIT → ADVANCED** tab and set the
+request method to **HEAD**: it then receives only the status code, never a page. If the job ever shows
+**Inactive**, cron-job.org switched it off after repeated failures: tick it and choose **Enable**.
+
+The repository also has a GitHub Actions job (`.github/workflows/keep-awake.yml`) that checks `/health`, but
+it only runs when started by hand (**Actions → Check the live site → Run workflow**). It no longer runs on a
+schedule: GitHub ran it hours late, and it failed for days while the site answered normally elsewhere, which only
+sent failure emails.
 
 ## Things to know
 

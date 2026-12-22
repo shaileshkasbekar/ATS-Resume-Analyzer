@@ -1,20 +1,13 @@
-# Keeps the live site awake and checks that it works.
+# Manual check that the live site works: Actions tab -> "Check the live site" -> Run workflow.
 #
-# Render's free plan puts the site to sleep after 15 minutes without visitors, and waking
-# it takes about a minute (Google's crawler may give up on a sleeping site). This job
-# visits /health every 10 minutes (GitHub often runs it later). If the site does not answer
-# within 5 minutes, the job fails and GitHub emails the repository owner, so it is also a free uptime check.
-#
-# Free: GitHub Actions minutes are free for public repositories, and one always-on
-# service fits in Render's 750 free hours per month.
-# Note: GitHub pauses scheduled jobs after 60 days without any commit to the repository;
-# re-enable it under the repository's Actions tab if that happens.
+# It used to run every 10 minutes to keep the site awake, but GitHub ran it hours late, and from
+# 21 Dec 2026 it failed for days while the site answered normally elsewhere, sending failure emails.
+# cron-job.org now keeps the site awake (see DEPLOY.md section 7). This job only runs when started
+# by hand. It waits up to 5 minutes for a sleeping site to wake up.
 
-name: Keep the live site awake
+name: Check the live site
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions: {}
